@@ -26,7 +26,6 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./assist_os/backend/db/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-assist} -d $${POSTGRES_DB:-assist_os}"]
       interval: 5s
@@ -59,7 +58,7 @@ services:
 
   foundation:
     build:
-      context: ./foundation
+      context: ../foundation
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
@@ -71,7 +70,7 @@ services:
       ASSISTAI_API_KEY: ${ASSISTAI_API_KEY:-assistos-dev-local-key-change-in-prod}
       ASSISTAI_LLM_BACKEND: ${ASSISTAI_LLM_BACKEND:-ollama}
       ASSISTAI_OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
-      ASSISTAI_DEFAULT_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      ASSISTAI_DEFAULT_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
       ASSISTAI_MEMORY_PATH: "/app/data/memory.json"
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -89,7 +88,7 @@ services:
 
   backend:
     build:
-      context: ./assist_os/backend
+      context: ../assist_os/backend
       dockerfile: Dockerfile
       target: ${BACKEND_BUILD_TARGET:-minimal}
     restart: unless-stopped
@@ -102,7 +101,7 @@ services:
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-assist-os-local-jwt-secret-minimum-32-bytes-long-ok}
       VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-assist-os-local-vault-master-key-minimum-32-bytes}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -129,7 +128,7 @@ services:
 
   kernel:
     build:
-      context: ./assist_os/self_operating_kernel
+      context: ../assist_os/self_operating_kernel
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
@@ -172,7 +171,7 @@ services:
 
   kernel-worker:
     build:
-      context: ./assist_os/self_operating_kernel
+      context: ../assist_os/self_operating_kernel
       dockerfile: Dockerfile
     profiles: ["workers"]
     restart: unless-stopped
@@ -201,12 +200,28 @@ services:
           cpus: "0.5"
           memory: 256M
 
+  frontend:
+    build:
+      context: ../assist_os/frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     profiles: ["ui"]
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3000:8080"
+      - "127.0.0.1:3001:8080"
     environment:
       OPENAI_API_BASE_URL: "http://kernel:8000/v1"
       OPENAI_API_KEY: ${ASSIST_UI_KEY:-assist-ui-local-key}

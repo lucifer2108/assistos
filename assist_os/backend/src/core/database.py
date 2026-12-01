@@ -4,7 +4,7 @@ Provides async SQLAlchemy engine/session factory and graceful stub if SQLAlchemy
 """
 import os
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/assist_os")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./assist_os.db")
 
 try:
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine

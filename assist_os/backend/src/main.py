@@ -7,7 +7,7 @@ Combines:
 """
 from contextlib import asynccontextmanager
 from typing import Any
-from fastapi import FastAPI, APIRouter, Depends
+from fastapi import FastAPI, APIRouter, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from src.core.config import settings
@@ -173,8 +173,13 @@ registry_router = APIRouter(
 
 @registry_router.get("/providers")
 async def list_providers():
+    from src.agents.llm_router import provider_status
     from src.agents.registry import registry
-    return {"providers": registry.list_providers()}
+    return {
+        "agent_providers": registry.list_providers(),
+        "llm_providers": provider_status(),
+        "fallback_order": ["ollama", "gemini", "groq", "openrouter"],
+    }
 
 @registry_router.post("/dispatch")
 async def dispatch_agent(provider: str, task: str):
@@ -202,11 +207,22 @@ async def ingest_gdrive(file_id: str, access_token: str, collection: str = "gdri
     from src.connectors.google_drive import ingest_google_drive_file
     return await ingest_google_drive_file(file_id, collection, access_token)
 
+class TextIngestRequest(BaseModel):
+    text: str
+    source: str = "manual"
+    collection: str = "default"
+
+
 @connector_router.post("/text/ingest")
-async def ingest_text(text: str, source: str = "manual", collection: str = "default"):
+async def ingest_text(req: TextIngestRequest | None = None, text: str | None = None, source: str = "manual", collection: str = "default"):
+    effective_text = req.text if req is not None else text
+    effective_source = req.source if req is not None else source
+    effective_collection = req.collection if req is not None else collection
+    if not effective_text or not effective_text.strip():
+        raise HTTPException(status_code=422, detail="text must not be empty")
     from src.memory.memory_manager import MemoryManager
-    mm = MemoryManager(collection=collection)
-    result = await mm.store(text, metadata={"source": source})
+    mm = MemoryManager(collection=effective_collection)
+    result = await mm.store(effective_text, metadata={"source": effective_source})
     return {"status": "stored", "result": result}
 
 app.include_router(connector_router)
@@ -316,12 +332,11 @@ async def health() -> dict[str, Any]:
 
 @app.get("/health/system", tags=["Health"])
 async def system_vitals() -> dict[str, Any]:
-    try:
-        import psutil
-        return {
-            "cpu": psutil.cpu_percent(interval=0.1),
-            "ram_percent": psutil.virtual_memory().percent,
-            "ram_total_gb": round(psutil.virtual_memory().total / (1024**3), 1),
-        }
-    except Exception:
-        return {"cpu": 12.5, "ram_percent": 41.2, "ram_total_gb": 16.0}
+    import psutil
+    memory = psutil.virtual_memory()
+    return {
+        "cpu": psutil.cpu_percent(interval=0.1),
+        "ram_percent": memory.percent,
+        "ram_used_gb": round(memory.used / (1024**3), 2),
+        "ram_total_gb": round(memory.total / (1024**3), 2),
+    }

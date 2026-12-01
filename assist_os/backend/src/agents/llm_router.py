@@ -1,74 +1,120 @@
-"""
-ASSIST OS — Sprint A · LLM Router (lightweight stub)
-Full router in v4. This stub provides the interface Sprint A modules need.
-"""
+"""Unified provider router for ASSIST OS."""
 import os
-import httpx
 from enum import StrEnum
 
-OLLAMA_HOST  = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
-GROQ_KEY     = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL   = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-GEMINI_KEY   = os.getenv("GEMINI_API_KEY", "")
+import httpx
+
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")).rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GROQ_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-20b:free")
 
 
 class LLMProvider(StrEnum):
-    OLLAMA     = "ollama"
-    GROQ       = "groq"
-    GEMINI     = "gemini"
-    TOGETHER   = "together"
-    COHERE     = "cohere"
+    AUTO = "auto"
+    OLLAMA = "ollama"
+    GEMINI = "gemini"
+    GROQ = "groq"
     OPENROUTER = "openrouter"
-    GITHUB     = "github"
-    CLOUDFLARE = "cloudflare"
-    AUTO       = "auto"
+
+
+async def _ollama(prompt: str, system: str) -> str:
+    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        response = await client.post(
+            f"{OLLAMA_BASE_URL}/api/chat",
+            json={"model": OLLAMA_MODEL, "messages": messages, "stream": False},
+        )
+        response.raise_for_status()
+        return response.json()["message"]["content"]
+
+
+async def _gemini(prompt: str, system: str) -> str:
+    if not GEMINI_KEY:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+    full_prompt = f"{system}\n\n{prompt}" if system else prompt
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+            params={"key": GEMINI_KEY},
+            json={"contents": [{"parts": [{"text": full_prompt}]}], "generationConfig": {"maxOutputTokens": 2048}},
+        )
+        response.raise_for_status()
+        return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+
+async def _groq(prompt: str, system: str) -> str:
+    if not GROQ_KEY:
+        raise RuntimeError("GROQ_API_KEY is not configured")
+    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {GROQ_KEY}"},
+            json={"model": GROQ_MODEL, "messages": messages, "max_tokens": 2048},
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"]
+
+
+async def _openrouter(prompt: str, system: str) -> str:
+    if not OPENROUTER_KEY:
+        raise RuntimeError("OPENROUTER_API_KEY is not configured")
+    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {OPENROUTER_KEY}", "HTTP-Referer": "http://127.0.0.1:3000"},
+            json={"model": OPENROUTER_MODEL, "messages": messages, "max_tokens": 2048},
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]["content"]
+
+
+PROVIDERS = {
+    "ollama": _ollama,
+    "gemini": _gemini,
+    "groq": _groq,
+    "openrouter": _openrouter,
+}
+
+
+def provider_status() -> dict[str, dict[str, str | bool]]:
+    return {
+        "ollama": {"configured": True, "model": OLLAMA_MODEL},
+        "gemini": {"configured": bool(GEMINI_KEY), "model": GEMINI_MODEL},
+        "groq": {"configured": bool(GROQ_KEY), "model": GROQ_MODEL},
+        "openrouter": {"configured": bool(OPENROUTER_KEY), "model": OPENROUTER_MODEL},
+    }
 
 
 def available_providers() -> list[str]:
-    """Providers that are usable right now (Ollama is always assumed local)."""
-    out = [LLMProvider.OLLAMA.value]
-    if GROQ_KEY:
-        out.insert(0, LLMProvider.GROQ.value)
-    if GEMINI_KEY:
-        out.append(LLMProvider.GEMINI.value)
-    return out
+    status = provider_status()
+    return [name for name, details in status.items() if details["configured"]]
 
 
-async def llm_chat(prompt: str, system: str = "", provider: str = LLMProvider.OLLAMA) -> str:
-    """Unified LLM call — tries requested provider then falls back to Ollama."""
-    if provider == LLMProvider.GROQ and GROQ_KEY:
+async def llm_chat_result(prompt: str, system: str = "", provider: str = LLMProvider.AUTO) -> dict:
+    """Route a prompt. Auto fallback order: Ollama, Gemini, Groq, OpenRouter."""
+    requested = str(provider)
+    if requested != "auto" and requested in PROVIDERS:
         try:
-            msgs = ([{"role":"system","content":system}] if system else []) + [{"role":"user","content":prompt}]
-            async with httpx.AsyncClient(timeout=60) as c:
-                r = await c.post("https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization":f"Bearer {GROQ_KEY}"},
-                    json={"model":GROQ_MODEL,"messages":msgs,"max_tokens":2048})
-                r.raise_for_status()
-                return r.json()["choices"][0]["message"]["content"]
-        except Exception:
-            pass
+            return {"response": await PROVIDERS[requested](prompt, system), "provider": requested, "error": False}
+        except Exception as exc:
+            return {"response": f"[{requested} error: {exc}]", "provider": requested, "error": True}
 
-    if provider == LLMProvider.GEMINI and GEMINI_KEY:
+    for name in ("ollama", "gemini", "groq", "openrouter"):
         try:
-            full = f"{system}\n\n{prompt}" if system else prompt
-            async with httpx.AsyncClient(timeout=60) as c:
-                r = await c.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
-                    params={"key": GEMINI_KEY},
-                    json={"contents":[{"parts":[{"text":full}]}]})
-                r.raise_for_status()
-                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            if name != "ollama" and not provider_status()[name]["configured"]:
+                continue
+            return {"response": await PROVIDERS[name](prompt, system), "provider": name, "error": False}
         except Exception:
-            pass
+            continue
+    return {"response": "No LLM provider is currently reachable.", "provider": "none", "error": True}
 
-    # Default: Ollama
-    try:
-        msgs = ([{"role":"system","content":system}] if system else []) + [{"role":"user","content":prompt}]
-        async with httpx.AsyncClient(timeout=120) as c:
-            r = await c.post(f"{OLLAMA_HOST}/api/chat",
-                json={"model":OLLAMA_MODEL,"messages":msgs,"stream":False})
-            r.raise_for_status()
-            return r.json()["message"]["content"]
-    except Exception as e:
-        return f"[LLM unavailable: {e}]"
+
+async def llm_chat(prompt: str, system: str = "", provider: str = LLMProvider.AUTO) -> str:
+    return (await llm_chat_result(prompt, system, provider))["response"]

@@ -31,7 +31,7 @@ try:
         APP_VERSION: str = "6.1.0"
         ENVIRONMENT: Environment = Environment.LOCAL
 
-        DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/assist_os"
+        DATABASE_URL: str = "sqlite+aiosqlite:///./assist_os.db"
         REDIS_URL: str = "redis://localhost:6379"
         CORS_ORIGINS: list[str] = Field(
             default_factory=lambda: [
@@ -63,8 +63,9 @@ try:
             return self
 
         # Local Runtimes (Ollama + LiteLLM Hub)
-        OLLAMA_HOST: str = "http://localhost:11434"
-        OLLAMA_MODEL: str = "qwen2.5-coder:7b"
+        OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
+        OLLAMA_HOST: str = "http://127.0.0.1:11434"
+        OLLAMA_MODEL: str = "qwen2.5-coder:3b"
         OLLAMA_AUTOCOMPLETE_MODEL: str = "qwen2.5-coder:1.5b"
         OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
         OLLAMA_TIMEOUT: int = 120
@@ -171,7 +172,7 @@ except ImportError:
             self.APP_VERSION = os.getenv("APP_VERSION", "6.1.0")
             env_str = os.getenv("ENVIRONMENT", "local").lower()
             self.ENVIRONMENT = Environment(env_str) if env_str in ("local", "staging", "production") else Environment.LOCAL
-            self.DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5432/assist_os")
+            self.DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./assist_os.db")
             self.REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
             self.CORS_ORIGINS = [
                 "http://localhost:3000", "http://127.0.0.1:3000",
@@ -188,8 +189,9 @@ except ImportError:
             self.AUTH_JWT_ALG = os.getenv("AUTH_JWT_ALG", "HS256")
             self.JWT_ALG = self.AUTH_JWT_ALG
             self.VAULT_MASTER_KEY = os.getenv("VAULT_MASTER_KEY", "") or self.AUTH_JWT_SECRET
-            self.OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-            self.OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
+            self.OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434"))
+            self.OLLAMA_HOST = os.getenv("OLLAMA_HOST", self.OLLAMA_BASE_URL)
+            self.OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
             self.OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
             self.GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
             self.LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")

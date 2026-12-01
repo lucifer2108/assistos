@@ -1,8 +1,69 @@
-# ASSIST OS v6.0 — Unified Sovereign AI Operating System & Lab Suite
+# ASSIST OS
 
-This archive consolidates and reconciles all 19 uploaded project archives, scripts, environment files, chat logs, and architectural blueprints with your Gmail/Drive ASSIST OS threads:
+Production-oriented FastAPI backend and React 19 workstation console.
 
-1. `assist_os/` — Unified Backend & Frontend (v1.0 -> v2.0 -> v3.0 -> v4.0 11-Streams -> v5.0/v5.5 Sprint A Governance/EventBus/BrowserOS/Knowledge/TeamBrain -> v6.0 20-Provider Config + `self_operating_kernel/` Phases 0–8).
-2. `foundation/` — Canonical `assistai` Python package + Open WebUI compatible `/v1/models` and `/v1/chat/completions` server (`port 8800`, `setup.bat`, `start.bat`).
-3. `audited_roadmap_and_docs/` — 16 GB RAM resource-gated `ASSISTAI_FINAL_AUDITED_FILESET` (Phase 0 `docker-compose.yml` for Ollama, Open WebUI, n8n, Vaultwarden, Uptime Kuma), `ASSISTAI_complete_project_2026-09-15` migration package, and `ASSIST_OS_v5_5_INTEGRATION_BLUEPRINT.md`.
-4. `provisioning_and_audit/` — `omarchy-ai-setup-corrected-final.sh` (Parts 1–15 with Additive Codex-First layer & `AGENTS.md`), `omarchy-ai-audit-v1.0.sh` (16-section read-only/approval-gated audit), and `free-llm-providers.env` (20+ zero-cost LLM endpoints).
+## Prerequisites
+
+- Windows 11: Python 3.12, Node.js 22+, or Linux: Python 3.12, Node.js 22+
+- Optional: Ollama with `qwen2.5-coder:3b` and `nomic-embed-text`
+
+## Windows 11
+
+```powershell
+winget install --id Python.Python.3.12
+winget install --id OpenJS.NodeJS.LTS
+cd "assist_os\backend"
+.\start_local.bat
+```
+
+Build the frontend before first use:
+
+```powershell
+cd "assist_os\frontend"
+& "C:\Program Files\nodejs\npm.cmd" install
+& "C:\Program Files\nodejs\npm.cmd" run build
+```
+
+## CachyOS / Linux
+
+```bash
+cd assist_os/backend
+chmod +x start_local.sh
+./start_local.sh
+```
+
+Build the frontend before first use:
+
+```bash
+cd assist_os/frontend
+npm install
+npm run build
+```
+
+## URLs
+
+- Workstation: http://127.0.0.1:3000
+- Backend: http://127.0.0.1:8000
+- Swagger: http://127.0.0.1:8000/docs
+- Health: http://127.0.0.1:8000/health
+
+## Configuration
+
+Copy `assist_os/backend/.env.example` to `assist_os/backend/.env` and configure credentials as needed:
+
+- `GROQ_API_KEY`, `GROQ_MODEL`
+- `GEMINI_API_KEY`, `GEMINI_MODEL`
+- `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`
+- `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `EMBED_MODEL`
+- `DATABASE_URL` (defaults to local SQLite)
+- `AUTH_JWT_SECRET` and `VAULT_MASTER_KEY`
+
+Never commit `.env`. Rotate any credential that has been shared outside a secret manager.
+
+## Docker
+
+```bash
+docker compose -f provisioning_and_audit/docker-compose.minimal.yml up -d --build
+```
+
+The stack exposes the workstation at 3000, API at 8000, and optional Open WebUI at 3001.

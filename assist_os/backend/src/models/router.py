@@ -62,31 +62,20 @@ PROVIDER_FNS = {"ollama":_ollama,"groq":_groq,"gemini":_gemini,"github":_github_
 PRIORITY_ORDER = ["groq","gemini","github","openrouter","ollama"]
 
 async def route(prompt: str, system: str = "", provider: str = "auto") -> dict:
-    if provider != "auto":
-        try:
-            resp = await PROVIDER_FNS[provider](prompt, system)
-            return {"response": resp, "provider": provider}
-        except Exception as e:
-            return {"response": f"[{provider} error: {e}]", "provider": provider, "error": True}
-    for p in PRIORITY_ORDER:
-        fn = PROVIDER_FNS.get(p)
-        if not fn: continue
-        try:
-            resp = await fn(prompt, system)
-            return {"response": resp, "provider": p}
-        except Exception:
-            continue
-    return {"response": "No LLM provider available. Start Ollama or add a cloud key.", "provider": "none", "error": True}
+    from src.agents.llm_router import llm_chat_result
+    return await llm_chat_result(prompt, system, provider)
 
 def provider_status() -> dict:
-    return {
-        "ollama": {"available": True, "model": OLLAMA_MODEL, "note": "Always available if Ollama is running"},
-        "groq": {"available": bool(GROQ_API_KEY), "model": GROQ_MODEL, "free_tier": "14,400 req/day"},
-        "gemini": {"available": bool(GEMINI_API_KEY), "model": GEMINI_MODEL, "free_tier": "1,500/day"},
-        "github": {"available": bool(GITHUB_TOKEN), "model": GITHUB_MODEL, "free_tier": "free GPT-4o"},
-        "openrouter": {"available": bool(OPENROUTER_KEY), "model": OPENROUTER_MODEL, "free_tier": "free tier models"},
-        "huggingface": {"available": bool(HF_API_KEY), "note": "Embedding models"},
-    }
+    from src.agents.llm_router import provider_status as unified_status
+    status = {}
+    for name, details in unified_status().items():
+        status[name] = {
+            "available": bool(details["configured"]),
+            "configured": bool(details["configured"]),
+            "model": details["model"],
+        }
+    status["ollama"]["available"] = True
+    return status
 
 # ── FastAPI endpoints ─────────────────────────────────────────────────────────
 class ChatRequest(BaseModel):
