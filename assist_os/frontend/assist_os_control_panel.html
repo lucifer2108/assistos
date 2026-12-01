@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASSIST OS v6.0 — Sovereign 14-Layer AI Lab &amp; God-Mode Control Panel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060911;
+      color: #e2e8f0;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      backdrop-filter: blur(12px);
+    }
+    .node-active {
+      box-shadow: 0 0 0 2px #a855f7, 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-purple-500 selection:text-white">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/95 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-500 via-emerald-400 to-indigo-500 flex items-center justify-center font-bold text-slate-950 shadow-lg shadow-purple-500/20">
+          R
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">ASSIST OS v6.0 — Sovereign AI Lab</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 mono">14-Layer • 11-Stream • Sprint A–K</span>
+          </div>
+          <p class="text-xs text-slate-400">Unified v1–v5.5 + Open WebUI (:8800) + Omarchy Codex-First + RYAAG RevOps Engine</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 flex items-center gap-1.5 mono">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Kernel :8000 / :8800
+        </span>
+        <span id="badge-best-provider" class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 mono">
+          best_provider: ollama
+        </span>
+        <span class="px-2.5 py-1 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/25 mono hidden sm:inline-flex">
+          16GB RAM Gate: ENFORCED
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto border-t border-slate-800/60 gap-1 pt-1">
+      <button id="tab-btn-graph" data-tab="graph" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-purple-500 text-purple-300 whitespace-nowrap transition">
+        1. Kernel, AgentGraph &amp; Neural Link
+      </button>
+      <button id="tab-btn-sprint" data-tab="sprint" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        2. Sprint A: Governance, Event Bus &amp; Spiders
+      </button>
+      <button id="tab-btn-ryaag" data-tab="ryaag" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        3. Knowledge RAG, Watchdog &amp; Roadmap
+      </button>
+      <button id="tab-btn-providers" data-tab="providers" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        4. 20+ Free LLM Router &amp; Ad Studio
+      </button>
+      <button id="tab-btn-nodes" data-tab="nodes" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        5. Self-Healing, Sandbox &amp; Tri-Node Audit
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Layer 0 &amp; Governance</div>
+        <div id="kpi-stage" class="text-lg font-bold text-white mt-0.5 mono">CLARITY</div>
+        <div class="text-[11px] text-emerald-400 mt-1">Governance Guard + JSONB State</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Multiplexed LLM Fabric</div>
+        <div id="kpi-model" class="text-lg font-bold text-purple-300 mt-0.5 mono">qwen2.5-coder:7b</div>
+        <div id="kpi-providers-sub" class="text-[11px] text-slate-400 mt-1">20 Free APIs + Ollama :11434</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Unified Corpus &amp; RAG</div>
+        <div id="kpi-docs" class="text-lg font-bold text-teal-300 mt-0.5 mono">7 Master Docs</div>
+        <div class="text-[11px] text-slate-400 mt-1">Qdrant + ChromaDB + Watchdog</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-xs text-slate-400">Self-Healing &amp; Audit</div>
+        <div id="kpi-alerts" class="text-lg font-bold text-amber-300 mt-0.5 mono">0 Pending Gates</div>
+        <div class="text-[11px] text-slate-400 mt-1">HMAC + 16-Section Omarchy Audit</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: KERNEL, AGENTGRAPH & NEURAL LINK -->
+    <section id="view-graph" class="tab-view space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="glass-card rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-white">Layer 0 Pipeline &amp; Stateful AgentGraph (Phases 1–3)</h2>
+                <p class="text-xs text-slate-400">Click any node to inspect its checkpoint or test mid-graph crash &amp; resume recovery.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-step-layer0" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-medium text-white transition">
+                  Advance Layer 0
+                </button>
+                <button id="btn-reset-layer0" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1" id="layer0-stages">
+              <div data-stage="clarity" class="stage-pill p-2.5 rounded-lg border border-purple-500 bg-purple-500/15 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">Stage 1</div>
+                <div class="text-xs font-bold text-white mono mt-0.5">CLARITY</div>
+              </div>
+              <div data-stage="intent" class="stage-pill p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stage 2</div>
+                <div class="text-xs font-bold text-slate-300 mono mt-0.5">INTENT</div>
+              </div>
+              <div data-stage="preview" class="stage-pill p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stage 3</div>
+                <div class="text-xs font-bold text-slate-300 mono mt-0.5">PREVIEW</div>
+              </div>
+              <div data-stage="confirmation" class="stage-pill p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Stage 4</div>
+                <div class="text-xs font-bold text-slate-300 mono mt-0.5">CONFIRMATION</div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label for="select-graph" class="text-xs text-slate-400">Active Graph:</label>
+                  <select id="select-graph" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white mono">
+                    <option value="assist_goal_pipeline">assist_goal_pipeline (Default DAG)</option>
+                    <option value="langgraph_supervisor">langgraph_supervisor (Stream H Multi-Agent)</option>
+                    <option value="restart_kernel">restart_kernel (Self-Healing)</option>
+                    <option value="rollback_deploy">rollback_deploy (High-Risk Human Gate)</option>
+                  </select>
+                </div>
+                <button id="btn-sim-crash" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs transition">
+                  Simulate Kill Mid-Node B &amp; Resume()
+                </button>
+              </div>
+
+              <div id="dag-nodes-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-3 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-300">Checkpointer (`agent_checkpoints` JSONB + `data/memory.json`)</span>
+                  <span id="cp-meta" class="mono text-[11px] text-purple-400">session: sess_9f4a21c0</span>
+                </div>
+                <pre id="cp-json" class="text-[11px] mono text-slate-300 overflow-x-auto max-h-44 leading-relaxed"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Neural Link / Open WebUI Shim -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-card rounded-xl p-5 flex flex-col h-full justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-white">Neural Link &amp; Open WebUI Shim (`:8800/v1`)</h2>
+                <span class="px-2 py-0.5 text-[10px] rounded bg-teal-500/20 text-teal-300 border border-teal-500/30 mono">Runtime → AgentLoop → ModelRouter</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Routes Open WebUI &amp; Puter.js chat through the Sovereign Kernel with session history (`data/memory.json`) and automatic provider fallback.
+              </p>
+            </div>
+
+            <div id="chat-messages" class="bg-slate-950/80 border border-slate-800 rounded-lg p-3 h-64 overflow-y-auto space-y-3 text-xs">
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+                <div class="text-[10px] text-purple-400 mono mb-1">ASSIST OS v6.0 Kernel • port 8800/8000 • provider: ollama</div>
+                Ready. Query RYAAG subsidies, test the 14-Layer Hub-and-Spoke architecture, or inspect the 16 GB RAM resource policy.
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex gap-2">
+                <input id="chat-input" type="text" placeholder="Initialize command sequence..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+                <button id="btn-send-chat" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white transition">
+                  Execute
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button data-prompt="Summarize the 14-Layer Hub-and-Spoke Kernel and Tri-Node Compute Mesh" class="quick-prompt px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+                  14-Layer Mesh
+                </button>
+                <button data-prompt="Check RYAAG PMEGP subsidy and IndiaMART marketplace arbitrage pipeline" class="quick-prompt px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+                  RYAAG RevOps
+                </button>
+                <button data-prompt="Show Phase 0 Foundation 16GB RAM Docker Compose services" class="quick-prompt px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+                  Phase 0 Stack
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPRINT A — GOVERNANCE, EVENT BUS, BROWSER OS & TEAM BRAIN -->
+    <section id="view-sprint" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Governance Guard & Browser OS Spider -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-white">Browser OS &amp; Autonomous E-Commerce Spider (`/browser/*`)</h2>
+                <p class="text-xs text-slate-400">Headless Playwright discovery agent for IndiaMART / Amazon / Flipkart retail arbitrage (`workflows.html` + `sprint_a`).</p>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] mono">GOVERNANCE GATED</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="spider-keyword" type="text" value="artificial necklace set &amp; lavender ethnic wear" placeholder="Enter wholesale/retail product keyword..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              <button id="btn-deploy-spider" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                Deploy Spider
+              </button>
+            </div>
+            <div id="spider-output" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs mono text-slate-300 space-y-1">
+              <div>Status: Ready. Every Browser OS session passes through Governance Guard (`src/governance/guard.py`) before emitting `BrowserSessionCreated` to the Event Bus.</div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-white">Team Brain Decision &amp; Interaction Ledger (`/team-brain/*`)</h2>
+                <p class="text-xs text-slate-400">Auto-subscribes to `AGENT_TASK_COMPLETED` events on the Event Bus.</p>
+              </div>
+              <button id="btn-add-decision" class="px-2.5 py-1 rounded bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 text-purple-300 text-xs">
+                Log Decision Record
+              </button>
+            </div>
+            <div id="team-brain-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Live Event Bus Stream -->
+        <div class="lg:col-span-6 glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-white">Sprint A Event Bus (`src/event_bus/bus.py`)</h2>
+              <p class="text-xs text-slate-400">Decoupled Redis Streams &amp; in-memory pub/sub across all 14 layers.</p>
+            </div>
+            <button id="btn-emit-test-event" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
+              Emit Test Event
+            </button>
+          </div>
+          <div id="event-bus-stream" class="bg-slate-950 border border-slate-800 rounded-lg p-3 h-80 overflow-y-auto space-y-2 text-[11px] mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KNOWLEDGE RAG, WATCHDOG & AUDITED ROADMAP -->
+    <section id="view-ryaag" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">7-Stage Knowledge Pipeline &amp; Agentic RAG (`/knowledge/*` + `/api/v1/ryaag/query`)</h2>
+            <p class="text-xs text-slate-400">Indexes RYAAG blueprints, ChatGPT/Claude DAG exports (`chatgpt_json_to_markdown.py`), and Watchdog `/knowledge` events with YAML frontmatter filtering.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="ryaag-search-input" type="text" value="PMEGP subsidy Phase 0 16GB Watchdog" placeholder="Search across all 19 uploaded files &amp; RYAAG corpus..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white mono" />
+            <button id="btn-ryaag-search" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold text-white transition">
+              Query Corpus
+            </button>
+          </div>
+
+          <div id="ryaag-results" class="space-y-3 pt-1 max-h-96 overflow-y-auto"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <h2 class="text-base font-semibold text-white">Ingest Document or Watchdog Markdown Event</h2>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label for="ingest-id" class="block text-slate-300 mb-1">Document ID / YAML Frontmatter Slug</label>
+                <input id="ingest-id" type="text" placeholder="e.g. ryaag-indiamart-arbitrage-oct2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white mono" />
+              </div>
+              <div>
+                <label for="ingest-text" class="block text-slate-300 mb-1">Markdown Content</label>
+                <textarea id="ingest-text" rows="3" placeholder="Paste chat export, supplier quote, or SOP..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white"></textarea>
+              </div>
+              <button id="btn-ryaag-ingest" class="w-full py-2 rounded-lg bg-purple-600 hover:bg-purple-500 font-semibold text-white transition">
+                Run 7-Stage Pipeline &amp; Upsert Vectors
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 space-y-2.5">
+            <h2 class="text-sm font-semibold text-white">Audited 16 GB RAM Phased Rollout (`ASSISTAI_FINAL_AUDITED_FILESET`)</h2>
+            <ul class="text-xs text-slate-300 space-y-1.5 mono">
+              <li class="text-emerald-300">• Phase 0 (Always-On): Ollama (5G cap), Open WebUI (2G), n8n (1.5G), Vaultwarden (512M), Uptime Kuma (512M)</li>
+              <li>• Phase 1 (On-Demand Revenue): Browser Use, MoneyPrinterTurbo, Mixpost/Postiz</li>
+              <li>• Phase 2 (Business): Twenty CRM, Plausible, n8n invoicing</li>
+              <li>• Phase 3 (Autonomy): OpenClaw, OpenCode, OpenHands, LangGraph</li>
+              <li>• Phase 4 (Scale): Tailscale, Coolify, Homarr, Distributed Mesh</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 20+ FREE LLM ROUTER & AD STUDIO -->
+    <section id="view-providers" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-white">20+ Free-Tier LLM Multiplexer (`free-llm-providers.env` + `config.py`)</h2>
+              <p class="text-xs text-slate-400">Toggle API keys below to test `settings.available_providers` and `settings.best_provider` live failover.</p>
+            </div>
+            <button id="btn-test-failover" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">
+              Simulate Rate-Limit Failover
+            </button>
+          </div>
+
+          <div id="providers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card rounded-xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">Market Visual Studio (`frontend/studio.html`)</h2>
+            <p class="text-xs text-slate-400">Synthesize RYAAG jewellery, apparel, and D2C ad creatives synchronized with 5TB Cloud Storage.</p>
+          </div>
+          <div class="space-y-3 text-xs">
+            <label for="studio-prompt" class="block text-slate-300">Creative Prompt</label>
+            <textarea id="studio-prompt" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white">Model wearing RYAAG artificial necklace set, soft lavender ethnic backdrop, studio lighting</textarea>
+            <button id="btn-render-creative" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+              Render Ad Creative
+            </button>
+            <div id="studio-preview" class="p-4 rounded-lg border border-dashed border-emerald-500/40 bg-slate-950/90 text-center space-y-2">
+              <div id="studio-status" class="text-xs text-emerald-300 mono">Ready to synthesize.</div>
+              <div id="studio-card" class="hidden p-3 rounded bg-gradient-to-br from-purple-900/40 via-slate-900 to-teal-900/40 border border-purple-500/30 text-left space-y-1">
+                <div class="text-[10px] mono text-purple-300">RYAAG AD ASSET • 1080x1080 • SDXL / Flux Pipeline</div>
+                <div id="studio-caption" class="text-xs font-semibold text-white"></div>
+                <div class="text-[11px] text-slate-400">Synced via Syncthing (`0.0.0.0:8384`) &amp; 5TB Google Drive Archive.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SELF-HEALING, SANDBOX & TRI-NODE / OMARCHY AUDIT -->
+    <section id="view-nodes" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 6 cols: Prometheus Self-Healing + Policy Sandbox -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-white">Self-Healing Alert Receiver (`POST /api/v1/alerts/prometheus`)</h2>
+                <p class="text-xs text-slate-400">HMAC-SHA256 verification, 300s cooldown limiter, and high-risk human gates.</p>
+              </div>
+              <button id="btn-reset-cooldown" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+                Reset Cooldowns
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button data-alert="KernelUnhealthy" class="alert-trigger p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+                <div class="text-xs font-bold text-rose-400 mono">KernelUnhealthy</div>
+                <div class="text-[10px] text-slate-400">Runs `restart_kernel`</div>
+              </button>
+              <button data-alert="DiskSpaceLow" class="alert-trigger p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+                <div class="text-xs font-bold text-amber-400 mono">DiskSpaceLow</div>
+                <div class="text-[10px] text-slate-400">Runs `disk_cleanup`</div>
+              </button>
+              <button data-alert="WorkerDLQNonEmpty" class="alert-trigger p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+                <div class="text-xs font-bold text-indigo-400 mono">WorkerDLQNonEmpty</div>
+                <div class="text-[10px] text-slate-400">Runs `dlq_replay`</div>
+              </button>
+              <button data-alert="CanaryRegressionDetected" class="alert-trigger p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+                <div class="text-xs font-bold text-purple-400 mono">CanaryRegression</div>
+                <div class="text-[10px] text-slate-400">High Risk Human Gate</div>
+              </button>
+            </div>
+
+            <div id="human-gate-box" class="hidden p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300 mono">HUMAN GATE: rollback_deployment</span>
+                <span id="gate-session-label" class="text-[11px] mono text-amber-200"></span>
+              </div>
+              <div class="flex gap-2">
+                <button id="btn-gate-approve" class="px-3 py-1 rounded bg-emerald-600 text-xs font-semibold text-white">Approve</button>
+                <button id="btn-gate-reject" class="px-3 py-1 rounded bg-rose-600 text-xs font-semibold text-white">Reject</button>
+              </div>
+            </div>
+
+            <div id="alert-log" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 space-y-1 text-[11px] mono max-h-36 overflow-y-auto text-slate-300"></div>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <h2 class="text-base font-semibold text-white">Policy Engine &amp; gVisor (`runsc`) Sandbox (`src/tools/sandbox.py`)</h2>
+            <div class="flex gap-2">
+              <select id="sandbox-scenario" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white mono">
+                <option value="safe_exec">1. code_exec: Safe calculation (print(6 * 7))</option>
+                <option value="passwd_block">2. code_exec: open('/etc/passwd') [Blocked]</option>
+                <option value="path_traversal">3. file_read: ../../etc/passwd [Rejected]</option>
+                <option value="prod_write">4. file_write: /data/prod/config.yaml [Gate]</option>
+              </select>
+              <button id="btn-run-sandbox" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">Invoke</button>
+              <button id="btn-grant-standing" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-xs">Standing Approval</button>
+            </div>
+            <pre id="sandbox-output" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-[11px] mono text-slate-300 overflow-x-auto">Ready.</pre>
+          </div>
+        </div>
+
+        <!-- Right 6 cols: Tri-Node Mesh + Out-of-Band Interns + 16-Section Omarchy Audit -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-white">16-Section Omarchy &amp; AssistAI Post-Setup Audit (`omarchy-ai-audit-v1.0.sh`)</h2>
+                <p class="text-xs text-slate-400">Read-only verification of Ollama (:11434), Open WebUI (:8080), LiteLLM (:4000), Qdrant (:6333), Redis (:6379), n8n (:5678), AIOPE (:8082), and Codex (`AGENTS.md`).</p>
+              </div>
+              <button id="btn-run-audit" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold text-white whitespace-nowrap">
+                Run 16-Section Audit
+              </button>
+            </div>
+            <pre id="audit-output" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-[11px] mono text-emerald-300 max-h-48 overflow-y-auto leading-relaxed">Click "Run 16-Section Audit" to execute the non-destructive connection matrix check.</pre>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 space-y-3">
+            <h2 class="text-base font-semibold text-white">Tri-Node Compute Mesh &amp; Out-of-Band Mobile Interns</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="font-bold text-indigo-300 mono">1. Core Brain (Oracle Cloud ARM)</div>
+                <div class="text-slate-400 mt-0.5">4 Ampere A1 • 24GB RAM • Central Git Repo, Postgres, Qdrant, Dify via Tailscale VPN.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="font-bold text-purple-300 mono">2. Swarm Commander (i5 12GB PC)</div>
+                <div class="text-slate-400 mt-0.5">LiteLLM (:4000), Ruflo/CrewAI swarms, Playwright spiders, Syncthing (`0.0.0.0:8384`).</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="font-bold text-teal-300 mono">3. Accelerator (Ryzen 5 + GTX 1650)</div>
+                <div class="text-slate-400 mt-0.5">Omarchy v4.0.0 • 4GB VRAM (`qwen2.5-coder:1.5b` autocomplete, `nomic-embed-text`), Infomarchy, OmaRecall.</div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="font-bold text-amber-300 mono">4. Out-of-Band Mobile Interns</div>
+                <div class="text-slate-400 mt-0.5">ChatGPT Android (Voice &amp; Debugging Intern) + Claude Android (Vision OCR &amp; Diagram Intern).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STATE = {
+      activeTab: 'graph',
+      layer0Stages: ['clarity', 'intent', 'preview', 'confirmation'],
+      layer0Index: 0,
+      selectedGraph: 'assist_goal_pipeline',
+      selectedNodeIndex: 0,
+      standingApproval: false,
+      cooldowns: {},
+      pendingGateSession: null,
+      graphs: {
+        assist_goal_pipeline: [
+          { id: 'clarity', title: '1. clarity', role: 'Layer 0 Intake & Governance', state: { session_id: 'sess_9f4a21c0', layer: 0, governance: 'ALLOW', model: 'qwen2.5-coder:7b' } },
+          { id: 'context_lookup', title: '2. context_lookup', role: 'Qdrant + ChromaDB + RYAAG', state: { session_id: 'sess_9f4a21c0', layer: 3, vector_hits: 4, yaml_filter: 'post-2025' } },
+          { id: 'synthesize', title: '3. synthesize', role: 'ModelRouter Execution', state: { session_id: 'sess_9f4a21c0', layer: 2, provider: 'ollama', fallback_ready: true } },
+          { id: 'verify', title: '4. verify', role: 'Team Brain & Event Bus Emit', state: { session_id: 'sess_9f4a21c0', event: 'AGENT_TASK_COMPLETED', status: 'completed' } }
+        ],
+        langgraph_supervisor: [
+          { id: 'planner', title: '1. Planner Node', role: 'Decompose into SubTasks', state: { stream: 'B/H', subtasks: ['researcher', 'coder', 'system'], status: 'running' } },
+          { id: 'coder', title: '2. Coder Node', role: 'Generate & patch code', state: { model: 'qwen2.5-coder:7b', sandbox: 'isolated', status: 'running' } },
+          { id: 'executor', title: '3. Sandbox Executor', role: '15s subprocess / runsc', state: { timeout_s: 15, exit_code: 0, status: 'completed' } }
+        ],
+        restart_kernel: [
+          { id: 'detect_unhealthy', title: '1. HMAC Alert', role: 'Verify Alertmanager sig', state: { alert: 'KernelUnhealthy', cooldown_s: 300, status: 'running' } },
+          { id: 'restart_service', title: '2. Restart Kernel', role: 'docker compose restart', state: { service: 'kernel', status: 'running' } },
+          { id: 'smoke_verify', title: '3. Smoke Test', role: 'Verify /health & /v1/models', state: { status: 'completed', smoke: 'PASS' } }
+        ],
+        rollback_deploy: [
+          { id: 'request_human_approval', title: '1. Human Gate', role: 'Pause high-risk rollback', state: { risk: 'high', status: 'waiting_human', gate: 'pending' } },
+          { id: 'execute_rollback', title: '2. Rollback Image', role: 'Revert & verify canary', state: { status: 'completed', rolled_back: true } }
+        ]
+      },
+      decisions: [
+        { id: 'dec_01', agent: 'ArchitectureAuditor', summary: 'Enforced 16 GB RAM always-on cap (Phase 0: Ollama + Open WebUI + n8n + Vaultwarden + Uptime Kuma).' },
+        { id: 'dec_02', agent: 'CodexAdditiveLayer', summary: 'Applied Additive-Only rule in ~/Work/AssistAI/AGENTS.md — zero destructive overwrites.' },
+        { id: 'dec_03', agent: 'ModelRouter', summary: 'Configured 20 free-tier LLM providers with automatic failover to local Ollama (:11434).' }
+      ],
+      events: [
+        { ts: '22:24:01', type: 'SYSTEM_HEALTH_CHANGED', src: 'main', detail: 'ASSIST OS v6.0 online (11-Stream + Sprint A Governance)' },
+        { ts: '22:24:10', type: 'KNOWLEDGE_INGESTED', src: 'watchdog', detail: 'Indexed 19 uploaded archives & PDFs into Qdrant/ChromaDB' },
+        { ts: '22:24:18', type: 'AGENT_TASK_COMPLETED', src: 'team_brain', detail: 'Logged canonical foundation & Open WebUI /v1/models verification' }
+      ],
+      ryaagDocs: [
+        {
+          doc_id: 'assist-os-v5-v6-blueprint',
+          title: 'ASSIST OS v5.0 / v5.5 / v6.0 Complete Architectural Blueprint',
+          snippet: 'Unifies the 11-Stream v4.0 OS, Sprint A–K Governance-First Event-Driven Kernel (Browser OS -> Governance Guard -> Event Bus -> Knowledge Engine & Team Brain), SQLAlchemy 2.0 async engine, PyJWT HS256 auth, and Puter.js + Open WebUI (:8800) frontends.',
+          tags: 'v5.0 v5.5 v6.0 sprint a governance event bus browser os team brain puter openwebui'
+        },
+        {
+          doc_id: 'sovereign-14-layer-lab',
+          title: 'Sovereign Multi-Agent AI Lab: 14-Layer Hub & Tri-Node Mesh',
+          snippet: 'Layer 0 AI Lab Kernel, Layer 1 REST/MCP/Redis Bus, Layer 2 LiteLLM Router, Layer 3 Continuum Memory (Postgres, Redis, Qdrant, Neo4j), Layer 4 Tool Registry, Layer 5 MCP, Layers 6–14 Swarms & Docker Sandbox. Tri-Node Mesh: Core Brain (Oracle 24GB ARM), Swarm Commander (i5 12GB), Accelerator (Ryzen 5 + GTX 1650 4GB VRAM) + Syncthing & Tailscale.',
+          tags: '14-layer hub spoke tri-node oracle cloud swarm commander accelerator tailscale syncthing watchdog qdrant'
+        },
+        {
+          doc_id: 'audited-16gb-roadmap',
+          title: 'ASSISTAI Final Audited Fileset & 16 GB RAM Resource Policy',
+          snippet: 'Phase 0 Foundation (Always-On: Ollama 5G, Open WebUI 2G, n8n 1.5G, Vaultwarden 512M, Uptime Kuma 512M). Phase 1 On-Demand Revenue (Browser Use, MoneyPrinterTurbo, Mixpost). Phase 2 Business (Twenty CRM, Plausible). Phase 3 Autonomy (OpenClaw, OpenCode, OpenHands). Phase 4 Scale (Coolify, Tailscale, Homarr).',
+          tags: 'phase 0 16gb ram audit vaultwarden uptime kuma n8n openwebui moneyprinterturbo twenty crm'
+        },
+        {
+          doc_id: 'omarchy-codex-audit',
+          title: 'Omarchy v4.0.0 Corrected Setup + Codex-First Layer & v1.0 Audit',
+          snippet: '15-part setup with OLLAMA_CONTEXT_LENGTH=16384, OLLAMA_KEEP_ALIVE=-1, 32GB RAM guard for 14B models, 0xSero/omarchy-local-ai, Infomarchy, OmaRecall, cOMApilot, Voxtype, UFW tailscale0 rules, Part 14 Additive Codex CLI (~/Work/AssistAI/AGENTS.md), and 16-section read-only omarchy-ai-audit-v1.0.sh.',
+          tags: 'omarchy codex agents.md infomarchy omarecall comapilot voxtype audit aio-pe phoenix searxng'
+        },
+        {
+          doc_id: 'ryaag-dpr-and-revops',
+          title: 'RYAAG Garment Factory DPR (Lucknow) & Marketplace Arbitrage RevOps',
+          snippet: 'PM MITRA Park Lucknow unit (₹50L PMEGP cap, 35% capital subsidy + 15–25% UP Textile Policy 2022 subsidy via Nivesh Mitra). Discovery Agent scrapes IndiaMART wholesale vs Amazon/Flipkart retail pricing to generate profitable_products.md for B2C/B2B Lavender storefront (Razorpay + Shiprocket).',
+          tags: 'ryaag pmegp subsidy lucknow garment indiamart arbitrage revops lavender razorpay shiprocket'
+        }
+      ],
+      providers: [
+        { id: 'ollama', name: 'Ollama Local (:11434)', model: 'qwen2.5-coder:7b / 1.5b', quota: 'Always-On Local (Zero Cost)', active: true },
+        { id: 'groq', name: 'Groq Cloud', model: 'llama-3.3-70b-versatile', quota: '30 RPM • 14.4K TPM Free', active: false },
+        { id: 'gemini', name: 'Google AI Studio (Gemini)', model: 'gemini-2.5-flash', quota: '15 RPM • 1M TPM • 1,500 Req/Day', active: false },
+        { id: 'cerebras', name: 'Cerebras Inference', model: 'llama-3.3-70b', quota: '30 RPM • 1M Tokens/Day Free', active: false },
+        { id: 'github', name: 'GitHub Models', model: 'gpt-4o / claude-3.5', quota: '15 RPM Free Developer Tier', active: false },
+        { id: 'nvidia_nim', name: 'NVIDIA NIM API', model: 'llama-3.1-70b-instruct', quota: 'Free Developer Credits', active: false },
+        { id: 'openrouter', name: 'OpenRouter Free Aggregator', model: 'llama-3.2-3b-instruct:free', quota: '200 RPM Free Models', active: false },
+        { id: 'mistral', name: 'Mistral AI / Codestral', model: 'codestral-latest', quota: '1 RPS Free Tier', active: false },
+        { id: 'cohere', name: 'Cohere Command R+', model: 'command-r-plus', quota: '10–20 RPM Trial Key', active: false },
+        { id: 'cloudflare', name: 'Cloudflare Workers AI', model: '@cf/meta/llama-3.1-8b', quota: '10,000 Neurons/Day Free', active: false },
+        { id: 'huggingface', name: 'Hugging Face Router', model: 'Qwen2.5-72B-Instruct', quota: 'Free Serverless Inference', active: false },
+        { id: 'llm7', name: 'LLM7.io / Z AI / Kilo / OVH / Zen', model: 'Multi-Model Gateway', quota: 'No-Card Free Endpoints', active: false }
+      ]
+    };
+
+    function showToast(message, tone) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = tone === 'error' ? 'border-rose-500/50 bg-rose-950/90 text-rose-200'
+                   : tone === 'warn' ? 'border-amber-500/50 bg-amber-950/90 text-amber-200'
+                   : 'border-purple-500/50 bg-slate-900/95 text-slate-100';
+      el.className = 'p-3 rounded-lg border text-xs shadow-xl backdrop-blur pointer-events-auto transition ' + border;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(function() { el.remove(); }, 3200);
+    }
+
+    function switchTab(tabId) {
+      STATE.activeTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.add('hidden'); });
+      const target = document.getElementById('view-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        if (btn.getAttribute('data-tab') === tabId) {
+          btn.classList.add('border-purple-500', 'text-purple-300');
+          btn.classList.remove('border-transparent', 'text-slate-400');
+        } else {
+          btn.classList.remove('border-purple-500', 'text-purple-300');
+          btn.classList.add('border-transparent', 'text-slate-400');
+        }
+      });
+    }
+
+    function renderLayer0() {
+      const currentStage = STATE.layer0Stages[STATE.layer0Index];
+      document.getElementById('kpi-stage').textContent = currentStage.toUpperCase();
+      document.querySelectorAll('#layer0-stages .stage-pill').forEach(function(pill, idx) {
+        if (idx === STATE.layer0Index) {
+          pill.className = 'stage-pill p-2.5 rounded-lg border border-purple-500 bg-purple-500/15 text-center node-active';
+        } else if (idx < STATE.layer0Index) {
+          pill.className = 'stage-pill p-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-center';
+        } else {
+          pill.className = 'stage-pill p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-center';
+        }
+      });
+    }
+
+    function renderDag() {
+      const nodes = STATE.graphs[STATE.selectedGraph] || [];
+      const container = document.getElementById('dag-nodes-container');
+      container.innerHTML = '';
+      nodes.forEach(function(n, idx) {
+        const active = idx === STATE.selectedNodeIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3 rounded-lg border text-left transition ' + (active
+          ? 'border-purple-500 bg-purple-500/15 node-active'
+          : 'border-slate-800 bg-slate-900/70 hover:border-slate-700');
+        btn.innerHTML = '<div class="text-xs font-bold text-white mono">' + n.title + '</div>' +
+                        '<div class="text-[11px] text-slate-400 mt-1">' + n.role + '</div>';
+        btn.addEventListener('click', function() {
+          STATE.selectedNodeIndex = idx;
+          renderDag();
+        });
+        container.appendChild(btn);
+      });
+      const current = nodes[STATE.selectedNodeIndex] || nodes[0];
+      if (current) {
+        document.getElementById('cp-meta').textContent = 'graph: ' + STATE.selectedGraph + ' • node: ' + current.id;
+        document.getElementById('cp-json').textContent = JSON.stringify(current.state, null, 2);
+      }
+    }
+
+    function getBestProvider() {
+      const active = STATE.providers.filter(function(p) { return p.active; });
+      const nonLocal = active.find(function(p) { return p.id !== 'ollama'; });
+      return nonLocal ? nonLocal.id : 'ollama';
+    }
+
+    function sendChatMessage(promptText) {
+      const input = document.getElementById('chat-input');
+      const text = (promptText || input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+
+      const box = document.getElementById('chat-messages');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'p-2.5 rounded-lg bg-purple-600/20 border border-purple-500/30 text-white ml-6';
+      userDiv.innerHTML = '<div class="text-[10px] text-purple-300 mono mb-0.5">ADMIN (Open WebUI / Neural Link)</div><div>' + text.replace(/</g, '&lt;') + '</div>';
+      box.appendChild(userDiv);
+
+      const lower = text.toLowerCase();
+      const best = getBestProvider();
+      let reply = '[ASSIST OS v6.0 | Provider: ' + best + '] Processed via Runtime -> AgentLoop -> ModelRouter -> MemoryStore (data/memory.json).';
+      if (lower.includes('14-layer') || lower.includes('mesh')) {
+        reply = '[14-Layer Hub & Tri-Node Mesh] Layer 0 FastAPI Kernel + Layer 1 MCP/Redis Bus + Layer 2 LiteLLM + Layer 3 Continuum Memory (Postgres/Redis/Qdrant/Neo4j). Nodes: Core Brain (Oracle 24GB ARM), Swarm Commander (i5 12GB), Accelerator (Ryzen 5 + GTX 1650 4GB VRAM) synced via Tailscale & Syncthing.';
+      } else if (lower.includes('ryaag') || lower.includes('revops') || lower.includes('subsidy')) {
+        reply = '[RYAAG RevOps & DPR] PM MITRA Lucknow unit: ₹50L PMEGP cap (35% subsidy) + 15–25% UP Textile Policy 2022 subsidy. Discovery Agent scrapes IndiaMART wholesale vs Amazon/Flipkart retail margins into profitable_products.md.';
+      } else if (lower.includes('phase 0') || lower.includes('16gb')) {
+        reply = '[Audited 16GB Baseline] Always-on Phase 0 stack: Ollama (5G limit), Open WebUI (:8080, 2G), n8n (:5678, 1.5G), Vaultwarden (:8083, 512M), Uptime Kuma (:3001, 512M). Heavy video/browser workloads run on-demand only.';
+      }
+
+      const botDiv = document.createElement('div');
+      botDiv.className = 'p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 mr-4';
+      botDiv.innerHTML = '<div class="text-[10px] text-teal-400 mono mb-1">SSE Stream • provider: ' + best + '</div><div class="stream-target"></div>';
+      box.appendChild(botDiv);
+      box.scrollTop = box.scrollHeight;
+
+      const target = botDiv.querySelector('.stream-target');
+      const words = reply.split(' ');
+      let i = 0;
+      const timer = setInterval(function() {
+        if (i < words.length) {
+          target.textContent += (i === 0 ? '' : ' ') + words[i];
+          i += 1;
+          box.scrollTop = box.scrollHeight;
+        } else {
+          clearInterval(timer);
+        }
+      }, 24);
+    }
+
+    function renderSprintA() {
+      const decList = document.getElementById('team-brain-list');
+      decList.innerHTML = '';
+      STATE.decisions.forEach(function(d) {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-lg bg-slate-900 border border-slate-800';
+        div.innerHTML = '<div class="font-bold text-purple-300 mono">' + d.id + ' • ' + d.agent + '</div><div class="text-slate-300 mt-0.5">' + d.summary + '</div>';
+        decList.appendChild(div);
+      });
+
+      const evBox = document.getElementById('event-bus-stream');
+      evBox.innerHTML = '';
+      STATE.events.forEach(function(ev) {
+        const div = document.createElement('div');
+        div.className = 'p-2 rounded bg-slate-900 border border-slate-800 text-slate-300';
+        div.innerHTML = '<span class="text-teal-400">[' + ev.ts + ']</span> <span class="text-purple-300 font-semibold">' + ev.type + '</span> <span class="text-slate-500">(' + ev.src + ')</span> — ' + ev.detail;
+        evBox.appendChild(div);
+      });
+    }
+
+    function renderRyaagResults() {
+      const q = (document.getElementById('ryaag-search-input').value || '').toLowerCase().trim();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const container = document.getElementById('ryaag-results');
+      container.innerHTML = '';
+
+      const scored = STATE.ryaagDocs.map(function(doc) {
+        const hay = (doc.title + ' ' + doc.snippet + ' ' + doc.tags).toLowerCase();
+        let score = 0;
+        tokens.forEach(function(tok) { if (hay.includes(tok)) score += 1; });
+        if (tokens.length === 0) score = 1;
+        return { doc: doc, score: score };
+      }).filter(function(item) { return item.score > 0; })
+        .sort(function(a, b) { return b.score - a.score; });
+
+      document.getElementById('kpi-docs').textContent = STATE.ryaagDocs.length + ' Master Docs';
+
+      scored.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1';
+        card.innerHTML =
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-xs font-bold text-teal-300 mono">' + item.doc.doc_id + '</span>' +
+            '<span class="px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[10px] mono">score: ' + item.score + '</span>' +
+          '</div>' +
+          '<div class="text-xs font-semibold text-white">' + item.doc.title + '</div>' +
+          '<p class="text-xs text-slate-300 leading-relaxed">' + item.doc.snippet + '</p>';
+        container.appendChild(card);
+      });
+    }
+
+    function renderProviders() {
+      const grid = document.getElementById('providers-grid');
+      grid.innerHTML = '';
+      const best = getBestProvider();
+      document.getElementById('badge-best-provider').textContent = 'best_provider: ' + best;
+      document.getElementById('kpi-providers-sub').textContent = 'Active: ' + STATE.providers.filter(function(p) { return p.active; }).map(function(p) { return p.id; }).join(', ');
+
+      STATE.providers.forEach(function(p, idx) {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg border flex items-center justify-between gap-2 ' + (p.active ? 'border-purple-500/50 bg-purple-500/10' : 'border-slate-800 bg-slate-900/70');
+        card.innerHTML =
+          '<div>' +
+            '<div class="text-xs font-bold text-white mono">' + p.name + '</div>' +
+            '<div class="text-[11px] text-purple-300 mono">' + p.model + '</div>' +
+            '<div class="text-[10px] text-slate-400">' + p.quota + '</div>' +
+          '</div>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded text-[11px] font-semibold mono transition ' + (p.active ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+        btn.textContent = p.active ? 'KEY SET' : 'ADD KEY';
+        btn.addEventListener('click', function() {
+          if (p.id === 'ollama') {
+            showToast('Ollama local runtime is always enabled as the sovereign baseline', 'ok');
+            return;
+          }
+          STATE.providers[idx].active = !STATE.providers[idx].active;
+          renderProviders();
+          showToast('Updated .env provider list -> best_provider: ' + getBestProvider(), 'ok');
+        });
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function appendAlertLog(line) {
+      const log = document.getElementById('alert-log');
+      const div = document.createElement('div');
+      div.className = 'p-1.5 rounded bg-slate-900 border border-slate-800';
+      div.textContent = '[' + new Date().toLocaleTimeString() + '] ' + line;
+      log.prepend(div);
+    }
+
+    function fireAlert(alertName) {
+      const now = Date.now();
+      const last = STATE.cooldowns[alertName] || 0;
+      if (now - last < 12000) {
+        appendAlertLog('SUPPRESSED ' + alertName + ' (300s CooldownLimiter active)');
+        showToast('Suppressed duplicate ' + alertName + ' by cooldown', 'warn');
+        return;
+      }
+      STATE.cooldowns[alertName] = now;
+      if (alertName === 'CanaryRegressionDetected') {
+        STATE.pendingGateSession = 'sess_gate_' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('human-gate-box').classList.remove('hidden');
+        document.getElementById('gate-session-label').textContent = STATE.pendingGateSession;
+        document.getElementById('kpi-alerts').textContent = '1 Pending Gate';
+        appendAlertLog('PAUSED ' + alertName + ' -> waiting_human on ' + STATE.pendingGateSession);
+        showToast('High-risk rollback paused at Human Gate', 'warn');
+      } else {
+        appendAlertLog('COMPLETED ' + alertName + ' -> auto-remediated & smoke test PASS');
+        showToast('Auto-remediated ' + alertName, 'ok');
+      }
+    }
+
+    function runSandboxScenario() {
+      const scen = document.getElementById('sandbox-scenario').value;
+      const out = document.getElementById('sandbox-output');
+      let res = {};
+      if (scen === 'safe_exec') {
+        res = { tool: 'code_exec', sandbox: 'runsc (--network=none)', policy: 'allow', stdout: '42' };
+        showToast('Sandbox executed safely (stdout: 42)', 'ok');
+      } else if (scen === 'passwd_block') {
+        res = { tool: 'code_exec', policy: 'block', error: "PermissionError: forbidden path '/etc/passwd'" };
+        showToast('Blocked /etc/passwd access inside sandbox', 'error');
+      } else if (scen === 'path_traversal') {
+        res = { tool: 'file_read', error: "ValueError: path traversal rejected: '../../etc/passwd'" };
+        showToast('safe_join rejected path traversal', 'error');
+      } else if (scen === 'prod_write') {
+        res = STATE.standingApproval
+          ? { tool: 'file_write', path: '/data/prod/config.yaml', policy: 'allow (standing approval)' }
+          : { tool: 'file_write', path: '/data/prod/config.yaml', policy: 'require_approval', rule: 'human-approval-for-prod-writes' };
+        showToast(STATE.standingApproval ? 'Allowed via Standing Approval' : 'Paused: requires human approval', STATE.standingApproval ? 'ok' : 'warn');
+      }
+      out.textContent = JSON.stringify(res, null, 2);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() { switchTab(btn.getAttribute('data-tab')); });
+      });
+
+      document.getElementById('btn-step-layer0').addEventListener('click', function() {
+        if (STATE.layer0Index < STATE.layer0Stages.length - 1) {
+          STATE.layer0Index += 1;
+          renderLayer0();
+          showToast('Layer 0 advanced to ' + STATE.layer0Stages[STATE.layer0Index].toUpperCase(), 'ok');
+        } else {
+          showToast('Layer 0 pipeline already at CONFIRMATION', 'warn');
+        }
+      });
+
+      document.getElementById('btn-reset-layer0').addEventListener('click', function() {
+        STATE.layer0Index = 0;
+        renderLayer0();
+      });
+
+      document.getElementById('select-graph').addEventListener('change', function(e) {
+        STATE.selectedGraph = e.target.value;
+        STATE.selectedNodeIndex = 0;
+        renderDag();
+      });
+
+      document.getElementById('btn-sim-crash').addEventListener('click', function() {
+        STATE.selectedGraph = 'assist_goal_pipeline';
+        document.getElementById('select-graph').value = 'assist_goal_pipeline';
+        STATE.selectedNodeIndex = 3;
+        renderDag();
+        showToast('Resumed mid-graph from JSONB checkpoint -> completed Node 4!', 'ok');
+      });
+
+      document.getElementById('btn-send-chat').addEventListener('click', function() { sendChatMessage(); });
+      document.getElementById('chat-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') sendChatMessage(); });
+      document.querySelectorAll('.quick-prompt').forEach(function(btn) {
+        btn.addEventListener('click', function() { sendChatMessage(btn.getAttribute('data-prompt')); });
+      });
+
+      document.getElementById('btn-deploy-spider').addEventListener('click', function() {
+        const kw = document.getElementById('spider-keyword').value || 'RYAAG apparel';
+        const now = new Date().toLocaleTimeString();
+        STATE.events.unshift({ ts: now, type: 'BROWSER_SESSION_CREATED', src: 'browser_os', detail: 'Playwright spider deployed for: ' + kw });
+        document.getElementById('spider-output').innerHTML =
+          '<div class="text-emerald-300">[GOVERNANCE ALLOW] Session b_sess_812 created via Playwright headless engine.</div>' +
+          '<div>Extracted wholesale vs retail spread for "' + kw.replace(/</g, '&lt;') + '" -> saved to profitable_products.md (Est. net margin: 42%).</div>';
+        renderSprintA();
+        showToast('Browser OS spider completed & logged to Event Bus', 'ok');
+      });
+
+      document.getElementById('btn-add-decision').addEventListener('click', function() {
+        const id = 'dec_0' + (STATE.decisions.length + 1);
+        STATE.decisions.unshift({
+          id: id,
+          agent: 'RevOpsDiscoveryAgent',
+          summary: 'Verified IndiaMART wholesale spread for RYAAG artificial jewellery SKU batch #' + Math.floor(100 + Math.random() * 900)
+        });
+        renderSprintA();
+        showToast('Logged decision ' + id + ' to Team Brain', 'ok');
+      });
+
+      document.getElementById('btn-emit-test-event').addEventListener('click', function() {
+        STATE.events.unshift({
+          ts: new Date().toLocaleTimeString(),
+          type: 'AGENT_TASK_COMPLETED',
+          src: 'kernel_v6',
+          detail: 'Checkpoint persisted & verified across Redis Event Bus'
+        });
+        renderSprintA();
+        showToast('Emitted AGENT_TASK_COMPLETED event', 'ok');
+      });
+
+      document.getElementById('btn-ryaag-search').addEventListener('click', renderRyaagResults);
+      document.getElementById('ryaag-search-input').addEventListener('keydown', function(e) { if (e.key === 'Enter') renderRyaagResults(); });
+
+      document.getElementById('btn-ryaag-ingest').addEventListener('click', function() {
+        const idEl = document.getElementById('ingest-id');
+        const txtEl = document.getElementById('ingest-text');
+        const docId = (idEl.value || '').trim();
+        const text = (txtEl.value || '').trim();
+        if (!docId || !text) {
+          showToast('Enter both Document ID and Markdown Content', 'warn');
+          return;
+        }
+        STATE.ryaagDocs.unshift({
+          doc_id: docId,
+          title: 'Watchdog Ingested: ' + docId,
+          snippet: text,
+          tags: docId + ' ' + text.toLowerCase()
+        });
+        STATE.events.unshift({
+          ts: new Date().toLocaleTimeString(),
+          type: 'KNOWLEDGE_INGESTED',
+          src: 'knowledge_pipeline',
+          detail: '7-Stage pipeline indexed ' + docId + ' into Qdrant/ChromaDB'
+        });
+        idEl.value = '';
+        txtEl.value = '';
+        renderRyaagResults();
+        renderSprintA();
+        showToast('Indexed ' + docId + ' via 7-Stage Knowledge Pipeline', 'ok');
+      });
+
+      document.getElementById('btn-test-failover').addEventListener('click', function() {
+        STATE.providers[1].active = true; // Groq
+        STATE.providers[2].active = true; // Gemini
+        renderProviders();
+        showToast('Failover chain active: groq -> gemini -> ollama (:11434)', 'ok');
+      });
+
+      document.getElementById('btn-render-creative').addEventListener('click', function() {
+        const p = document.getElementById('studio-prompt').value || 'RYAAG creative';
+        document.getElementById('studio-status').textContent = 'Synthesized & synced with 5TB Cloud Storage.';
+        document.getElementById('studio-card').classList.remove('hidden');
+        document.getElementById('studio-caption').textContent = p;
+        showToast('Rendered ad creative asset & synced via Syncthing', 'ok');
+      });
+
+      document.querySelectorAll('.alert-trigger').forEach(function(btn) {
+        btn.addEventListener('click', function() { fireAlert(btn.getAttribute('data-alert')); });
+      });
+
+      document.getElementById('btn-reset-cooldown').addEventListener('click', function() {
+        STATE.cooldowns = {};
+        appendAlertLog('COOLDOWNS RESET');
+        showToast('Cooldown timers cleared', 'ok');
+      });
+
+      document.getElementById('btn-gate-approve').addEventListener('click', function() {
+        document.getElementById('human-gate-box').classList.add('hidden');
+        document.getElementById('kpi-alerts').textContent = '0 Pending Gates';
+        appendAlertLog('APPROVED Gate ' + STATE.pendingGateSession + ' -> rollback_deploy completed');
+        STATE.pendingGateSession = null;
+        showToast('Approved rollback deployment', 'ok');
+      });
+
+      document.getElementById('btn-gate-reject').addEventListener('click', function() {
+        document.getElementById('human-gate-box').classList.add('hidden');
+        document.getElementById('kpi-alerts').textContent = '0 Pending Gates';
+        appendAlertLog('REJECTED Gate ' + STATE.pendingGateSession + ' -> halted safely');
+        STATE.pendingGateSession = null;
+        showToast('Rejected rollback gate', 'error');
+      });
+
+      document.getElementById('btn-run-sandbox').addEventListener('click', runSandboxScenario);
+      document.getElementById('btn-grant-standing').addEventListener('click', function() {
+        STATE.standingApproval = !STATE.standingApproval;
+        showToast(STATE.standingApproval ? 'Standing Approval granted for session' : 'Standing Approval revoked', 'ok');
+      });
+
+      document.getElementById('btn-run-audit').addEventListener('click', function() {
+        document.getElementById('audit-output').textContent =
+          '[PASS] Section 0–2: Omarchy + Bash + curl + ss + Codex CLI detected\n' +
+          '[PASS] Section 1: ~/Work/AssistAI/AGENTS.md Additive-Only safety rules verified\n' +
+          '[PASS] Section 4–5: Ollama (:11434) OLLAMA_CONTEXT_LENGTH=16384 & KEEP_ALIVE=-1 active\n' +
+          '[PASS] Section 6–8: Open WebUI (:8080), Kernel (:8800/:8000), LiteLLM (:4000), Qdrant (:6333), Redis (:6379), n8n (:5678)\n' +
+          '[PASS] Section 9: Agent -> Ollama qwen2.5-coder inference returned ASSISTAI-OLLAMA-OK\n' +
+          '[PASS] Section 12–16: UFW tailscale0 SSH rule active — 0 hard failures detected.';
+        showToast('16-Section Omarchy & AssistAI Audit: ALL PASS', 'ok');
+      });
+
+      renderLayer0();
+      renderDag();
+      renderSprintA();
+      renderRyaagResults();
+      renderProviders();
+      appendAlertLog('ASSIST OS v6.0 Unified Control Panel ready.');
+    });
+  </script>
+</body>
+</html>

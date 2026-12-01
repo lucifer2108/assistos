@@ -1,0 +1,34 @@
+groups:
+  - name: assist_os_self_healing
+    rules:
+      - alert: KernelUnhealthy
+        expr: up{job="kernel"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "ASSIST OS Kernel container is down or unreachable"
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host root filesystem free space below 15%"
+
+      - alert: WorkerDLQNonEmpty
+        expr: assist_worker_dlq_total > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Durable job queue dead-letter stream has failed jobs"
+
+      - alert: CanaryRegressionDetected
+        expr: assist_eval_regression_detected > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Canary evaluation score dropped below baseline threshold"

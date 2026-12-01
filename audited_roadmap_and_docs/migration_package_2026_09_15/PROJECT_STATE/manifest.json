@@ -1,0 +1,22 @@
+{
+  "package": "ASSISTAI_complete_project_2026-09-15",
+  "created": "2026-09-15",
+  "source_scope": "Current shared-project context available to this session",
+  "contains": [
+    "project goals",
+    "available chat overview",
+    "architecture summaries",
+    "deployment notes",
+    "migration gaps",
+    "development sequence",
+    "validation checklist",
+    "configuration template",
+    "automation principles"
+  ],
+  "not_claimed": [
+    "complete raw historical chat export",
+    "private/inaccessible files",
+    "missing authoritative source code",
+    "secrets or credentials"
+  ]
+}

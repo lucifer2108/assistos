@@ -1,0 +1,5 @@
+{"id": "goal_01", "goal": "Search RYAAG blueprint for PMEGP subsidy limits and summarize", "min_steps": 3, "must_use_ryaag": true}
+{"id": "goal_02", "goal": "Retrieve RYAAG garment manufacturing capacity utilization targets", "min_steps": 3, "must_use_ryaag": true}
+{"id": "goal_03", "goal": "Audit ASSIST OS Layer 0 clarity to confirmation pipeline transitions", "min_steps": 3, "must_use_ryaag": true}
+{"id": "goal_04", "goal": "Verify Prometheus KernelUnhealthy self-healing remediation workflow", "min_steps": 3, "must_use_ryaag": true}
+{"id": "goal_05", "goal": "Inspect Open WebUI SSE streaming reverse proxy headers for chat.assist.local", "min_steps": 3, "must_use_ryaag": true}

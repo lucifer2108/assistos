@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Command Center</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    :root {
+      --sidebar-w: 220px;
+      --header-h: 60px;
+    }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w); position: fixed; top: 0; left: 0;
+      height: 100vh; background: rgba(5,5,12,0.98);
+      border-right: 1px solid var(--border); z-index: 200;
+      display: flex; flex-direction: column; padding: 0;
+      backdrop-filter: blur(20px);
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+      font-size: 1.1rem; font-weight: 800; letter-spacing: .08em;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .sidebar-version {
+      font-size: .65rem; color: var(--text-muted);
+      -webkit-text-fill-color: var(--text-muted); display: block;
+    }
+    .sidebar-section {
+      padding: .75rem 1rem .25rem; font-size: .65rem;
+      letter-spacing: .12em; color: var(--text-muted); text-transform: uppercase;
+    }
+    .sidebar-nav { list-style: none; padding: 0 .75rem; flex: 1; overflow-y: auto; }
+    .sidebar-nav li a {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .75rem; border-radius: 8px; color: var(--text-muted);
+      text-decoration: none; font-size: .85rem; transition: all .2s;
+    }
+    .sidebar-nav li a:hover { background: rgba(0,212,255,.07); color: var(--text-primary); }
+    .sidebar-nav li a.active {
+      background: rgba(0,212,255,.1); color: var(--accent-cyan);
+      border: 1px solid rgba(0,212,255,.2);
+    }
+    .sidebar-nav li a .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: 1rem; border-top: 1px solid var(--border);
+      font-size: .75rem; color: var(--text-muted);
+    }
+    .main-content { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--header-h); background: rgba(8,8,16,.96);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; backdrop-filter: blur(20px);
+    }
+    .topbar-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .status-pill {
+      display: flex; align-items: center; gap: .4rem;
+      padding: .25rem .7rem; border-radius: 99px; font-size: .75rem; font-weight: 600;
+    }
+    .pill-online { background: rgba(0,255,128,.08); color: #00ff80; border: 1px solid rgba(0,255,128,.2); }
+    .pill-offline { background: rgba(255,45,85,.08); color: var(--accent-red); border: 1px solid rgba(255,45,85,.2); }
+    .content { padding: 2rem; }
+    /* Metric cards */
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem; backdrop-filter: blur(20px);
+      transition: all .3s; position: relative; overflow: hidden;
+    }
+    .metric-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .metric-card.blue::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+    .metric-card.cyan::before { background: linear-gradient(90deg, var(--accent-cyan), transparent); }
+    .metric-card.purple::before { background: linear-gradient(90deg, var(--accent-purple), transparent); }
+    .metric-card.green::before { background: linear-gradient(90deg, #00ff80, transparent); }
+    .metric-card:hover { border-color: rgba(0,212,255,.35); transform: translateY(-2px); }
+    .metric-label { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: .6rem; }
+    .metric-value { font-size: 2rem; font-weight: 800; font-family: var(--font-mono); color: #fff; line-height: 1; }
+    .metric-sub { font-size: .75rem; color: var(--text-muted); margin-top: .4rem; }
+    .metric-bar { height: 4px; background: rgba(255,255,255,.06); border-radius: 99px; margin-top: .75rem; overflow: hidden; }
+    .metric-bar-fill { height: 100%; border-radius: 99px; transition: width .8s cubic-bezier(.4,0,.2,1); }
+    .fill-blue { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+    .fill-green { background: linear-gradient(90deg, #00ff80, #00e070); }
+    .fill-purple { background: linear-gradient(90deg, var(--accent-purple), #a56fff); }
+    .fill-orange { background: linear-gradient(90deg, #ff8c00, #ffb347); }
+    /* Charts row */
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+    .chart-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+    }
+    .chart-title { font-size: .8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem; }
+    .sparkline { display: flex; align-items: flex-end; gap: 3px; height: 60px; }
+    .spark-bar {
+      flex: 1; border-radius: 3px 3px 0 0;
+      background: linear-gradient(0deg, var(--accent-blue), var(--accent-cyan));
+      opacity: .7; transition: height .4s ease, opacity .2s;
+    }
+    .spark-bar:hover { opacity: 1; }
+    /* Provider grid */
+    .provider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .provider-card {
+      background: rgba(255,255,255,.02); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem; transition: all .2s;
+    }
+    .provider-card:hover { border-color: rgba(0,212,255,.3); }
+    .provider-name { font-weight: 700; font-size: .9rem; margin-bottom: .2rem; }
+    .provider-model { font-size: .75rem; color: var(--text-muted); font-family: var(--font-mono); }
+    /* Log stream */
+    .log-stream {
+      background: #04040a; border: 1px solid var(--border);
+      border-radius: 12px; font-family: var(--font-mono); font-size: .8rem;
+      height: 200px; overflow-y: auto; padding: 1rem;
+    }
+    .log-line { padding: .1rem 0; display: flex; gap: .75rem; }
+    .log-time { color: var(--text-muted); min-width: 80px; }
+    .log-msg.info { color: var(--accent-cyan); }
+    .log-msg.success { color: #00ff80; }
+    .log-msg.warn { color: #ffa500; }
+    .log-msg.error { color: var(--accent-red); }
+    /* Agent status */
+    .agents-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .agent-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.1rem; display: flex; align-items: center; gap: .85rem;
+    }
+    .agent-icon { font-size: 1.5rem; }
+    .agent-name { font-weight: 600; font-size: .9rem; }
+    .agent-desc { font-size: .75rem; color: var(--text-muted); }
+    @media (max-width: 1024px) {
+      .metric-row { grid-template-columns: repeat(2, 1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+      .provider-grid { grid-template-columns: 1fr 1fr; }
+      .agents-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      ⬡ ASSIST OS
+      <span class="sidebar-version">v3.0 · 10-Step Architecture</span>
+    </div>
+
+    <div class="sidebar-section">Navigation</div>
+    <ul class="sidebar-nav">
+      <li><a href="index.html" class="active"><span class="icon">⬡</span>Command Center</a></li>
+      <li><a href="chat.html"><span class="icon">◈</span>Neural Link</a></li>
+      <li><a href="memory.html"><span class="icon">◎</span>Memory & RAG</a></li>
+      <li><a href="workflows.html"><span class="icon">◆</span>Workflows</a></li>
+      <li><a href="studio.html"><span class="icon">◐</span>Studio</a></li>
+    </ul>
+
+    <div class="sidebar-section">System</div>
+    <ul class="sidebar-nav">
+      <li><a href="admin/index.html"><span class="icon">⚙</span>Admin Panel</a></li>
+      <li><a href="settings.html"><span class="icon">◇</span>Settings</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div id="sb-cpu" style="margin-bottom:.3rem;">CPU: --</div>
+      <div id="sb-ram">RAM: --</div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title">Command Center</div>
+      <div class="topbar-right">
+        <span id="api-pill" class="status-pill pill-offline">● Connecting…</span>
+        <span id="sse-pill" class="status-pill" style="background:rgba(123,47,255,.08);color:var(--accent-purple);border:1px solid rgba(123,47,255,.2);">● SSE Off</span>
+        <a href="admin/index.html" class="btn btn-outline" style="padding:.3rem .8rem;font-size:.78rem;">Admin →</a>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Metrics -->
+      <div class="metric-row">
+        <div class="metric-card blue">
+          <div class="metric-label">CPU Load</div>
+          <div class="metric-value" id="m-cpu">--</div>
+          <div class="metric-sub" id="m-cpu-sub">-- cores</div>
+          <div class="metric-bar"><div class="metric-bar-fill fill-blue" id="b-cpu" style="width:0%"></div></div>
+        </div>
+        <div class="metric-card cyan">
+          <div class="metric-label">Memory</div>
+          <div class="metric-value" id="m-ram">--</div>
+          <div class="metric-sub" id="m-ram-sub">-- / -- GB</div>
+          <div class="metric-bar"><div class="metric-bar-fill fill-green" id="b-ram" style="width:0%"></div></div>
+        </div>
+        <div class="metric-card purple">
+          <div class="metric-label">Swap</div>
+          <div class="metric-value" id="m-swap">--</div>
+          <div class="metric-sub" id="m-swap-sub">-- GB used</div>
+          <div class="metric-bar"><div class="metric-bar-fill fill-purple" id="b-swap" style="width:0%"></div></div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Disk Free</div>
+          <div class="metric-value" id="m-disk">--</div>
+          <div class="metric-sub" id="m-disk-sub">-- GB total</div>
+          <div class="metric-bar"><div class="metric-bar-fill fill-orange" id="b-disk" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Secondary metrics -->
+      <div class="metric-row" style="grid-template-columns:repeat(4,1fr);">
+        <div class="metric-card blue">
+          <div class="metric-label">Processes</div>
+          <div class="metric-value" id="m-procs" style="font-size:1.5rem;">--</div>
+          <div class="metric-sub">running</div>
+        </div>
+        <div class="metric-card cyan">
+          <div class="metric-label">Net Sent</div>
+          <div class="metric-value" id="m-net-s" style="font-size:1.4rem;">--</div>
+          <div class="metric-sub">MB total</div>
+        </div>
+        <div class="metric-card purple">
+          <div class="metric-label">Net Recv</div>
+          <div class="metric-value" id="m-net-r" style="font-size:1.4rem;">--</div>
+          <div class="metric-sub">MB total</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">CPU Freq</div>
+          <div class="metric-value" id="m-freq" style="font-size:1.4rem;">--</div>
+          <div class="metric-sub">MHz</div>
+        </div>
+      </div>
+
+      <!-- Charts + Providers -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">CPU History (30s)</div>
+          <div class="sparkline" id="cpu-spark"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:.5rem;">
+            <span style="font-size:.7rem;color:var(--text-muted)">30s ago</span>
+            <span style="font-size:.7rem;color:var(--text-muted)">now</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">RAM History (30s)</div>
+          <div class="sparkline" id="ram-spark"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:.5rem;">
+            <span style="font-size:.7rem;color:var(--text-muted)">30s ago</span>
+            <span style="font-size:.7rem;color:var(--text-muted)">now</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LLM Providers -->
+      <div class="chart-card" style="margin-bottom:1.5rem;">
+        <div class="chart-title">LLM Provider Registry · 6 Providers</div>
+        <div class="provider-grid" id="provider-grid" style="margin-top:1rem;">
+          <div style="color:var(--text-muted);font-size:.85rem;">Loading providers…</div>
+        </div>
+      </div>
+
+      <!-- Agent Status -->
+      <div class="chart-card" style="margin-bottom:1.5rem;">
+        <div class="chart-title">Agent & Execution Layer</div>
+        <div class="agents-grid" style="margin-top:1rem;">
+          <div class="agent-card">
+            <div class="agent-icon">🧠</div>
+            <div><div class="agent-name">Planner</div><div class="agent-desc">Goal decomposition · LLM-powered</div></div>
+            <span class="badge badge-online" style="margin-left:auto;">Active</span>
+          </div>
+          <div class="agent-card">
+            <div class="agent-icon">⚡</div>
+            <div><div class="agent-name">Coder</div><div class="agent-desc">Code gen + self-refinement loop</div></div>
+            <span class="badge badge-online" style="margin-left:auto;">Active</span>
+          </div>
+          <div class="agent-card">
+            <div class="agent-icon">🔲</div>
+            <div><div class="agent-name">Sandbox</div><div class="agent-desc">Isolated subprocess executor</div></div>
+            <span class="badge badge-online" style="margin-left:auto;">Active</span>
+          </div>
+          <div class="agent-card">
+            <div class="agent-icon">🌐</div>
+            <div><div class="agent-name">Browser</div><div class="agent-desc">Playwright web automation</div></div>
+            <span class="badge badge-warning" style="margin-left:auto;">Optional</span>
+          </div>
+          <div class="agent-card">
+            <div class="agent-icon">🤖</div>
+            <div><div class="agent-name">Devika</div><div class="agent-desc">AI software engineer agent</div></div>
+            <span class="badge badge-warning" style="margin-left:auto;" id="devika-badge">Config</span>
+          </div>
+          <div class="agent-card">
+            <div class="agent-icon">🖐</div>
+            <div><div class="agent-name">OpenHands</div><div class="agent-desc">Composable agentic tasks</div></div>
+            <span class="badge badge-warning" style="margin-left:auto;" id="openhands-badge">Config</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- System log -->
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <div class="chart-title">Live System Log</div>
+          <button class="btn btn-outline" style="padding:.2rem .6rem;font-size:.75rem;" onclick="clearLog()">Clear</button>
+        </div>
+        <div class="log-stream" id="log-stream"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:8000';
+  const cpuHistory = new Array(15).fill(0);
+  const ramHistory = new Array(15).fill(0);
+  let sseConnected = false;
+
+  function log(msg, level = 'info') {
+    const el = document.getElementById('log-stream');
+    const now = new Date().toLocaleTimeString('en-GB', {hour12: false});
+    const d = document.createElement('div');
+    d.className = 'log-line';
+    d.innerHTML = `<span class="log-time">${now}</span><span class="log-msg ${level}">${msg}</span>`;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+    if (el.children.length > 100) el.removeChild(el.firstChild);
+  }
+
+  function clearLog() { document.getElementById('log-stream').innerHTML = ''; }
+
+  function updateMetrics(d) {
+    const cpu = d.cpu.total;
+    const ram = d.ram.percent;
+
+    // Main metrics
+    document.getElementById('m-cpu').textContent = `${cpu.toFixed(1)}%`;
+    document.getElementById('m-cpu-sub').textContent = `${d.cpu.cores} cores · ${d.cpu.freq_mhz} MHz`;
+    document.getElementById('b-cpu').style.width = `${cpu}%`;
+
+    document.getElementById('m-ram').textContent = `${ram.toFixed(1)}%`;
+    document.getElementById('m-ram-sub').textContent = `${d.ram.used_gb} / ${d.ram.total_gb} GB`;
+    document.getElementById('b-ram').style.width = `${ram}%`;
+
+    document.getElementById('m-swap').textContent = `${d.swap.percent.toFixed(1)}%`;
+    document.getElementById('m-swap-sub').textContent = `${d.swap.used_gb} GB used`;
+    document.getElementById('b-swap').style.width = `${d.swap.percent}%`;
+
+    document.getElementById('m-disk').textContent = `${d.disk.free_gb}GB`;
+    document.getElementById('m-disk-sub').textContent = `${d.disk.total_gb} GB total`;
+    document.getElementById('b-disk').style.width = `${d.disk.percent}%`;
+
+    document.getElementById('m-procs').textContent = d.processes;
+    document.getElementById('m-net-s').textContent = d.network.sent_mb;
+    document.getElementById('m-net-r').textContent = d.network.recv_mb;
+    document.getElementById('m-freq').textContent = d.cpu.freq_mhz;
+
+    // Sidebar
+    document.getElementById('sb-cpu').textContent = `CPU: ${cpu.toFixed(0)}%`;
+    document.getElementById('sb-ram').textContent = `RAM: ${ram.toFixed(0)}%`;
+
+    // Sparklines
+    cpuHistory.push(cpu); cpuHistory.shift();
+    ramHistory.push(ram); ramHistory.shift();
+    renderSparkline('cpu-spark', cpuHistory, 'fill-blue');
+    renderSparkline('ram-spark', ramHistory, 'fill-green');
+  }
+
+  function renderSparkline(id, data, cls) {
+    const el = document.getElementById(id);
+    const max = Math.max(...data, 1);
+    el.innerHTML = data.map(v =>
+      `<div class="spark-bar ${cls}" style="height:${Math.max((v/max)*100,4)}%"></div>`
+    ).join('');
+  }
+
+  function connectSSE() {
+    const es = new EventSource(`${API}/telemetry/stream`);
+    es.onopen = () => {
+      sseConnected = true;
+      document.getElementById('sse-pill').textContent = '● SSE Live';
+      document.getElementById('sse-pill').style.color = '#00ff80';
+      document.getElementById('api-pill').textContent = '● Online';
+      document.getElementById('api-pill').className = 'status-pill pill-online';
+      log('SSE telemetry stream connected', 'success');
+    };
+    es.onmessage = (e) => {
+      try { updateMetrics(JSON.parse(e.data)); } catch {}
+    };
+    es.onerror = () => {
+      sseConnected = false;
+      document.getElementById('sse-pill').textContent = '● SSE Retry';
+      document.getElementById('sse-pill').style.color = '#ffa500';
+      log('SSE connection lost — retrying…', 'warn');
+    };
+    return es;
+  }
+
+  async function loadProviders() {
+    try {
+      const r = await fetch(`${API}/models/status`);
+      const d = await r.json();
+      const grid = document.getElementById('provider-grid');
+      const colors = {
+        ollama: '#00d4ff', groq: '#7b2fff', gemini: '#4285f4',
+        github: '#24292e', openrouter: '#ff6154', huggingface: '#ff9d00'
+      };
+      grid.innerHTML = d.providers.map(p => `
+        <div class="provider-card">
+          <div class="provider-name" style="color:${colors[p.provider] || '#fff'}">${p.provider.toUpperCase()}</div>
+          <div class="provider-model">${p.model}</div>
+          <div style="margin-top:.5rem;display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge ${p.ready ? 'badge-online' : 'badge-warning'}">${p.ready ? '● Ready' : '● No Key'}</span>
+            <span style="font-size:.7rem;color:var(--text-muted)">${p.note}</span>
+          </div>
+        </div>
+      `).join('');
+      log(`Loaded ${d.providers.length} LLM providers`, 'success');
+    } catch (e) { log('Could not load providers', 'warn'); }
+  }
+
+  async function loadAgentRegistry() {
+    try {
+      const r = await fetch(`${API}/registry/providers`);
+      const d = await r.json();
+      d.providers.forEach(p => {
+        const el = document.getElementById(`${p.name}-badge`);
+        if (el) {
+          el.textContent = p.available ? '● Active' : '● Config';
+          el.className = p.available ? 'badge badge-online' : 'badge badge-warning';
+        }
+      });
+    } catch {}
+  }
+
+  // Init
+  log('ASSIST OS v3.0 Command Center starting…', 'info');
+  const sse = connectSSE();
+  setTimeout(loadProviders, 1000);
+  setTimeout(loadAgentRegistry, 1500);
+  setInterval(loadProviders, 60000);
+</script>
+</body>
+</html>

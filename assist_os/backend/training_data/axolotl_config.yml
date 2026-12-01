@@ -1,0 +1,30 @@
+adapter: lora
+base_model: mistralai/Mistral-7B-v0.1
+bf16: false
+datasets:
+- path: training_data/training_data.jsonl
+  type: alpaca
+eval_sample_packing: false
+fp16: true
+gradient_accumulation_steps: 4
+learning_rate: 0.0002
+load_in_4bit: false
+load_in_8bit: true
+lora_alpha: 32
+lora_dropout: 0.05
+lora_r: 16
+lora_target_modules:
+- q_proj
+- v_proj
+lr_scheduler: cosine
+micro_batch_size: 2
+model_type: MistralForCausalLM
+num_epochs: 3
+optimizer: adamw_bnb_8bit
+output_dir: fine_tuned_models/axolotl_output
+pad_to_sequence_len: true
+sample_packing: true
+sequence_len: 2048
+tokenizer_type: AutoTokenizer
+train_on_inputs: false
+wandb_project: assist-os-finetune

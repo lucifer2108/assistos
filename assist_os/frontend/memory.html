@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Memory</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">⬡ ASSIST OS <span style="font-size:.7rem;color:var(--text-muted)">v2.0</span></span>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="chat.html">Neural Link</a></li>
+      <li><a href="memory.html" class="active">Memory</a></li>
+      <li><a href="workflows.html">Workflows</a></li>
+      <li><a href="studio.html">Studio</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header animate-fadein">
+      <h1>Vector Memory</h1>
+      <p>ChromaDB knowledge base · Document ingestion · Semantic search · RAG Q&A</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+      <!-- Upload -->
+      <div class="card">
+        <div class="card-title">Ingest Document</div>
+        <div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem;">
+          <div>
+            <label>Collection Name</label>
+            <input class="input-field" id="ingest-col" type="text" value="default"/>
+          </div>
+          <div>
+            <label>Upload .txt or .md File</label>
+            <input class="input-field" id="file-upload" type="file" accept=".txt,.md"
+              style="padding:.4rem;cursor:pointer;"/>
+          </div>
+          <button class="btn btn-primary" onclick="uploadFile()">Upload & Ingest</button>
+
+          <div style="border-top:1px solid var(--border);padding-top:.75rem;">
+            <label>Or paste text directly</label>
+            <textarea class="input-field" id="paste-text"
+              style="min-height:100px;resize:vertical;font-family:var(--font-mono);font-size:.8rem;"
+              placeholder="Paste document content here…"></textarea>
+            <button class="btn btn-outline" style="width:100%;margin-top:.5rem;" onclick="ingestText()">
+              Ingest Text
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="card">
+        <div class="card-title">Semantic Search</div>
+        <div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem;">
+          <div>
+            <label>Collection</label>
+            <input class="input-field" id="search-col" type="text" value="default"/>
+          </div>
+          <div>
+            <label>Search Query</label>
+            <input class="input-field" id="search-query" type="text"
+              placeholder="e.g. what is the project architecture"/>
+          </div>
+          <div>
+            <label>Results</label>
+            <input class="input-field" id="search-n" type="number" value="3" min="1" max="10"/>
+          </div>
+          <button class="btn btn-primary" onclick="searchDocs()">Search</button>
+
+          <div style="border-top:1px solid var(--border);padding-top:.75rem;">
+            <label>RAG Question (LLM-grounded answer)</label>
+            <input class="input-field" id="rag-q" type="text"
+              placeholder="Ask a question about your documents…"/>
+            <select class="input-field" id="rag-provider" style="margin-top:.5rem;">
+              <option value="ollama">Ollama</option>
+              <option value="groq">Groq</option>
+              <option value="gemini">Gemini</option>
+            </select>
+            <button class="btn btn-outline" style="width:100%;margin-top:.5rem;" onclick="ragChat()">
+              Ask RAG
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collections panel -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="card-title">Collections</div>
+        <button class="btn btn-outline" style="padding:.3rem .8rem;font-size:.8rem;" onclick="loadCollections()">Refresh</button>
+      </div>
+      <div id="collections-list" style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem;">
+        <span style="color:var(--text-muted);font-size:.85rem;">Loading…</span>
+      </div>
+    </div>
+
+    <!-- Output terminal -->
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dot red"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <span style="margin-left:.75rem;color:var(--text-muted);font-size:.8rem;">memory · output</span>
+      </div>
+      <div class="terminal-body" id="mem-output" style="min-height:220px;">
+        <div class="terminal-line"><span class="output">Memory module ready. Upload documents or run a search.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000';
+
+    function log(text, cls = 'output') {
+      const b = document.getElementById('mem-output');
+      const d = document.createElement('div');
+      d.className = 'terminal-line animate-fadein';
+      d.innerHTML = `<span class="${cls}">${text.replace(/</g,'&lt;')}</span>`;
+      b.appendChild(d);
+      b.scrollTop = b.scrollHeight;
+    }
+
+    async function loadCollections() {
+      try {
+        const r = await fetch(`${API}/memory/collections`);
+        const d = await r.json();
+        const el = document.getElementById('collections-list');
+        if (!d.collections.length) {
+          el.innerHTML = '<span style="color:var(--text-muted);font-size:.85rem;">No collections yet.</span>';
+          return;
+        }
+        el.innerHTML = d.collections.map(c =>
+          `<span class="badge badge-online" style="cursor:pointer;" onclick="loadStats('${c}')">${c}</span>`
+        ).join('');
+      } catch { log('Could not load collections', 'error'); }
+    }
+
+    async function loadStats(name) {
+      try {
+        const r = await fetch(`${API}/memory/collections/${name}/stats`);
+        const d = await r.json();
+        log(`Collection "${name}": ${d.count} documents`, 'success');
+      } catch { log(`Stats failed for ${name}`, 'error'); }
+    }
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('file-upload');
+      const col = document.getElementById('ingest-col').value || 'default';
+      if (!fileInput.files.length) { log('No file selected', 'error'); return; }
+
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      form.append('collection', col);
+      log(`Uploading ${fileInput.files[0].name}…`);
+
+      try {
+        const r = await fetch(`${API}/memory/ingest/file`, { method: 'POST', body: form });
+        const d = await r.json();
+        log(`✓ Ingested "${d.filename}" → ${d.chunks} chunks into "${col}"`, 'success');
+        loadCollections();
+      } catch (e) { log(`Upload failed: ${e.message}`, 'error'); }
+    }
+
+    async function ingestText() {
+      const text = document.getElementById('paste-text').value.trim();
+      const col = document.getElementById('ingest-col').value || 'default';
+      if (!text) { log('No text to ingest', 'error'); return; }
+
+      const chunks = text.split('\n\n').filter(c => c.trim().length > 10);
+      if (!chunks.length) { log('Text too short or no paragraphs found', 'error'); return; }
+
+      const ids = chunks.map((_, i) => `paste-${Date.now()}-${i}`);
+      log(`Ingesting ${chunks.length} chunk(s) into "${col}"…`);
+
+      try {
+        const r = await fetch(`${API}/memory/ingest`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ collection: col, documents: chunks, ids }),
+        });
+        const d = await r.json();
+        log(`✓ Ingested ${d.upserted} chunks into "${col}"`, 'success');
+        loadCollections();
+      } catch (e) { log(`Ingest failed: ${e.message}`, 'error'); }
+    }
+
+    async function searchDocs() {
+      const query = document.getElementById('search-query').value.trim();
+      const col = document.getElementById('search-col').value || 'default';
+      const n = parseInt(document.getElementById('search-n').value) || 3;
+      if (!query) return;
+
+      log(`Searching "${col}" for: ${query}`);
+      try {
+        const r = await fetch(`${API}/memory/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ collection: col, query, n_results: n }),
+        });
+        const d = await r.json();
+        log(`Found ${d.count} results:`, 'success');
+        d.results.forEach((res, i) => {
+          log(`  [${i+1}] score=${res.score} · ${res.document.slice(0, 120)}…`);
+        });
+      } catch (e) { log(`Search failed: ${e.message}`, 'error'); }
+    }
+
+    async function ragChat() {
+      const question = document.getElementById('rag-q').value.trim();
+      const col = document.getElementById('search-col').value || 'default';
+      const prov = document.getElementById('rag-provider').value;
+      if (!question) return;
+
+      log(`RAG: "${question}" (${prov})`);
+      try {
+        const r = await fetch(`${API}/memory/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, collection: col, provider: prov }),
+        });
+        const d = await r.json();
+        log(`Answer: ${d.answer}`, 'success');
+        if (d.sources?.length)
+          log(`Sources (${d.context_used}): ${JSON.stringify(d.sources)}`);
+      } catch (e) { log(`RAG failed: ${e.message}`, 'error'); }
+    }
+
+    loadCollections();
+  </script>
+</body>
+</html>

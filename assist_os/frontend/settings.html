@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Settings</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">⬡ ASSIST OS</span>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="chat.html">Neural Link</a></li>
+      <li><a href="workflows.html">Workflows</a></li>
+      <li><a href="studio.html">Studio</a></li>
+      <li><a href="settings.html" class="active">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header animate-fadein">
+      <h1>Settings & Configuration</h1>
+      <p>Swarm node management · API key vault · System preferences</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">API Configuration</div>
+        <div style="display:flex;flex-direction:column;gap:1rem;margin-top:1rem;">
+          <div>
+            <label>Backend API URL</label>
+            <input class="input-field" id="api-url" type="text" value="http://localhost:8000"/>
+          </div>
+          <div>
+            <label>Ollama Host</label>
+            <input class="input-field" id="ollama-host" type="text" value="http://localhost:11434"/>
+          </div>
+          <div>
+            <label>Default Model</label>
+            <input class="input-field" id="default-model" type="text" value="mistral"/>
+          </div>
+          <div>
+            <label>JWT Token (for API access)</label>
+            <input class="input-field" id="jwt-token" type="password" placeholder="Paste your Bearer token…"/>
+          </div>
+          <button class="btn btn-primary" onclick="saveConfig()">Save Configuration</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Swarm Node Status</div>
+        <div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.9rem;">Primary Node (localhost)</span>
+            <span class="badge badge-online">Online</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.9rem;">PostgreSQL</span>
+            <span class="badge badge-warning">Check .env</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.9rem;">ChromaDB</span>
+            <span class="badge badge-online">Local</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.9rem;">Redis</span>
+            <span class="badge badge-offline">Optional</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.9rem;">Ollama</span>
+            <span class="badge badge-warning">Verify :11434</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;">
+      <div class="card-title">Quick Start Guide</div>
+      <div class="terminal" style="margin-top:1rem;">
+        <div class="terminal-header">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+          <span style="margin-left:.75rem;color:var(--text-muted);font-size:.8rem;">setup · quickstart</span>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line"><span class="prompt"># 1. </span><span class="output">Copy .env.example → .env and set AUTH_JWT_SECRET</span></div>
+          <div class="terminal-line"><span class="prompt"># 2. </span><span class="output">pip install -r backend/requirements.txt</span></div>
+          <div class="terminal-line"><span class="prompt"># 3. </span><span class="output">cd backend && uvicorn src.main:app --reload</span></div>
+          <div class="terminal-line"><span class="prompt"># 4. </span><span class="output">ollama pull mistral && ollama pull nomic-embed-text</span></div>
+          <div class="terminal-line"><span class="prompt"># 5. </span><span class="output">Open frontend/index.html in your browser</span></div>
+          <div class="terminal-line"><span class="prompt"># 6. </span><span class="output">Run migrations: alembic upgrade head</span></div>
+          <div class="terminal-line"><span class="prompt">› </span><span class="success">ASSIST OS is operational ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function saveConfig() {
+      const cfg = {
+        apiUrl: document.getElementById('api-url').value,
+        ollamaHost: document.getElementById('ollama-host').value,
+        defaultModel: document.getElementById('default-model').value,
+      };
+      localStorage.setItem('assist_os_config', JSON.stringify(cfg));
+      alert('Configuration saved to localStorage.');
+    }
+
+    // Load saved config
+    const saved = JSON.parse(localStorage.getItem('assist_os_config') || '{}');
+    if (saved.apiUrl) document.getElementById('api-url').value = saved.apiUrl;
+    if (saved.ollamaHost) document.getElementById('ollama-host').value = saved.ollamaHost;
+    if (saved.defaultModel) document.getElementById('default-model').value = saved.defaultModel;
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assist-os-backend"
+version = "6.2.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = []
+ignore = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-v --asyncio-mode=auto"
+testpaths = ["tests"]

@@ -1,0 +1,12 @@
+route:
+  receiver: assist-kernel-webhook
+  group_by: ["alertname", "severity"]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 1h
+
+receivers:
+  - name: assist-kernel-webhook
+    webhook_configs:
+      - url: "http://kernel:8000/api/v1/alerts/prometheus"
+        send_resolved: true

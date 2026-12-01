@@ -1,0 +1,256 @@
+# ==============================================================================
+# ASSIST OS v6.2 — Minimal Unified Docker Stack (16 GB Workstation Budget)
+# ==============================================================================
+# Runs all 3 Python suites (Foundation, Backend 21-router API, Self-Operating Kernel)
+# in isolated Python 3.12 containers alongside shared PostgreSQL 16 and Redis 7.
+#
+# Quick start:
+#   cp .env.minimal.example .env
+#   docker compose -f docker-compose.minimal.yml up -d --build
+#
+# Optional profiles:
+#   --profile ui          -> Adds Open WebUI on 127.0.0.1:3000 (connected to Kernel + Foundation)
+#   --profile ollama      -> Adds containerized Ollama on 127.0.0.1:11434 (if not running on host)
+#   --profile workers     -> Adds Self-Operating Kernel background durable queue worker
+# ==============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-assist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-assist_local_pg_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-assist_os}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./assist_os/backend/db/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-assist} -d $${POSTGRES_DB:-assist_os}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  foundation:
+    build:
+      context: ./foundation
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8800:8800"
+    environment:
+      ASSISTAI_ENV: ${ENVIRONMENT:-development}
+      ASSISTAI_HOST: "0.0.0.0"
+      ASSISTAI_PORT: "8800"
+      ASSISTAI_API_KEY: ${ASSISTAI_API_KEY:-assistos-dev-local-key-change-in-prod}
+      ASSISTAI_LLM_BACKEND: ${ASSISTAI_LLM_BACKEND:-ollama}
+      ASSISTAI_OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      ASSISTAI_DEFAULT_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      ASSISTAI_MEMORY_PATH: "/app/data/memory.json"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - foundation_data:/app/data
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  backend:
+    build:
+      context: ./assist_os/backend
+      dockerfile: Dockerfile
+      target: ${BACKEND_BUILD_TARGET:-minimal}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:-assist_local_pg_secret}@postgres:5432/${POSTGRES_DB:-assist_os}"
+      REDIS_URL: "redis://redis:6379/0"
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-assist-os-local-jwt-secret-minimum-32-bytes-long-ok}
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-assist-os-local-vault-master-key-minimum-32-bytes}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - backend_chroma:/app/chroma_data
+      - backend_logs:/app/logs
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  kernel:
+    build:
+      context: ./assist_os/self_operating_kernel
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-assist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-assist_local_pg_secret}
+      POSTGRES_DB: "assist_kernel"
+      POSTGRES_HOST: "postgres"
+      POSTGRES_PORT: "5432"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      STORAGE_ROOT: "/data/storage"
+      API_KEY: ${KERNEL_API_KEY:-assist-kernel-local-key}
+      ASSIST_UI_KEY: ${ASSIST_UI_KEY:-assist-ui-local-key}
+      ASSIST_PANEL_KEY: ${ASSIST_PANEL_KEY:-assist-panel-local-key}
+      PROMETHEUS_HMAC_SECRET: ${PROMETHEUS_HMAC_SECRET:-prometheus-webhook-secret}
+      OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - kernel_storage:/data/storage
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  kernel-worker:
+    build:
+      context: ./assist_os/self_operating_kernel
+      dockerfile: Dockerfile
+    profiles: ["workers"]
+    restart: unless-stopped
+    command: ["python3", "-m", "app.workers.runner"]
+    environment:
+      POSTGRES_HOST: "postgres"
+      REDIS_HOST: "redis"
+      STORAGE_ROOT: "/data/storage"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - kernel_storage:/data/storage
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    profiles: ["ui"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      OPENAI_API_BASE_URL: "http://kernel:8000/v1"
+      OPENAI_API_KEY: ${ASSIST_UI_KEY:-assist-ui-local-key}
+      OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-assist-webui-secret-key-minimum-32-bytes}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:-assist_local_pg_secret}@postgres:5432/openwebui"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      kernel:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - openwebui_data:/app/backend/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1536M
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_FLASH_ATTENTION: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 5G
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  foundation_data: {}
+  backend_chroma: {}
+  backend_logs: {}
+  kernel_storage: {}
+  openwebui_data: {}
+  ollama_models: {}

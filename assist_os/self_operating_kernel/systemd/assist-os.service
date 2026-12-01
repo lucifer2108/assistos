@@ -1,0 +1,19 @@
+[Unit]
+Description=ASSIST OS Self-Operating Single-Node & Hub Stack
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/assist-os
+Environment=INSTALL_MONITORING=true
+ExecStart=/bin/bash -c 'if [ "${INSTALL_MONITORING}" = "true" ]; then /usr/bin/docker compose --profile monitoring --profile workers up -d; else /usr/bin/docker compose up -d; fi'
+ExecStop=/bin/bash -c 'if [ "${INSTALL_MONITORING}" = "true" ]; then /usr/bin/docker compose --profile monitoring --profile workers down; else /usr/bin/docker compose down; fi'
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

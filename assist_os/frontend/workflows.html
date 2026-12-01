@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Workflows</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">⬡ ASSIST OS</span>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="chat.html">Neural Link</a></li>
+      <li><a href="workflows.html" class="active">Workflows</a></li>
+      <li><a href="studio.html">Studio</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header animate-fadein">
+      <h1>Market Intelligence & Workflows</h1>
+      <p>Automated research pipelines · Web scraper nodes · Data aggregation</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:2rem;">
+      <div class="card">
+        <div class="card-title">Web Scraper Node</div>
+        <span class="badge badge-online">Ready</span>
+        <div style="margin-top:1.25rem;">
+          <label>Target URL</label>
+          <input class="input-field" id="scrape-url" type="text" placeholder="https://example.com"/>
+          <button class="btn btn-primary" style="margin-top:.75rem;width:100%;" onclick="runScraper()">Run Scraper</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Research Pipeline</div>
+        <span class="badge badge-online">Ready</span>
+        <div style="margin-top:1.25rem;">
+          <label>Research Query</label>
+          <input class="input-field" id="research-q" type="text" placeholder="e.g. AI market trends 2025"/>
+          <button class="btn btn-primary" style="margin-top:.75rem;width:100%;" onclick="runResearch()">Start Research</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Active Jobs</div>
+        <div class="card-value" id="job-count" style="font-size:1.8rem;">0</div>
+        <div class="card-sub">workflows queued</div>
+        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem;" id="job-list"></div>
+      </div>
+    </div>
+
+    <!-- Results terminal -->
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="terminal-dot red"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <span style="margin-left:.75rem;color:var(--text-muted);font-size:.8rem;">workflow · output stream</span>
+      </div>
+      <div class="terminal-body" id="wf-output" style="min-height:250px;">
+        <div class="terminal-line"><span class="output">Workflow engine ready. Submit a job to begin.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let jobs = 0;
+
+    function log(text, cls='output') {
+      const out = document.getElementById('wf-output');
+      const d = document.createElement('div');
+      d.className='terminal-line animate-fadein';
+      d.innerHTML=`<span class="${cls}">${text}</span>`;
+      out.appendChild(d);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function addJob(name) {
+      jobs++;
+      document.getElementById('job-count').textContent = jobs;
+      const jl = document.getElementById('job-list');
+      const b = document.createElement('div');
+      b.innerHTML = `<span class="badge badge-warning">${name}</span>`;
+      jl.appendChild(b);
+      setTimeout(() => { b.querySelector('.badge').className='badge badge-online'; jobs--; document.getElementById('job-count').textContent=jobs; }, 3000);
+    }
+
+    function runScraper() {
+      const url = document.getElementById('scrape-url').value.trim() || 'https://example.com';
+      log(`› scrape ${url}`, 'cmd');
+      addJob('Scraper');
+      setTimeout(() => log(`[Scraper] Fetched ${url} · 0 KB · Connect backend scraper service for live data.`, 'success'), 1200);
+    }
+
+    function runResearch() {
+      const q = document.getElementById('research-q').value.trim() || 'AI market trends';
+      log(`› research "${q}"`, 'cmd');
+      addJob('Research');
+      setTimeout(() => log(`[Research] Query "${q}" submitted · Connect Ollama + RAG pipeline for live results.`, 'success'), 1500);
+    }
+  </script>
+</body>
+</html>

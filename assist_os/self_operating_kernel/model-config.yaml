@@ -1,0 +1,19 @@
+# ASSIST OS Capability-Aware Model Routing Configuration
+tier: "M"
+coding:
+  primary: "qwen2.5-coder:7b"
+  fallback: "qwen2.5-coder:1.5b"
+  tier_l_primary: "qwen3-coder:30b"
+  tier_l_fallback: "devstral:24b"
+chat:
+  primary: "llama3.1:8b"
+  fallback: "gemma4:12b"
+reasoning:
+  primary: "deepseek-r1:8b"
+  fallback: "qwen3.6:27b"
+embeddings:
+  model: "nomic-embed-text"
+cloud_fallbacks:
+  coding: "glm-4.7:cloud"
+  long_context: "kimi-k2.6:cloud"
+  reasoning: "deepseek-v4:cloud"

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>ASSIST OS — Voice OS</title>
+<style>
+:root{--bg:#060a0f;--surface:#0d1117;--border:#1a2535;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--warn:#f59e0b;--danger:#ef4444;--text:#e2e8f0;--muted:#64748b;--font:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+nav{display:flex;align-items:center;gap:1.5rem;padding:.9rem 2rem;background:rgba(13,17,23,.97);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.1em}
+nav a{color:var(--muted);text-decoration:none;font-size:.78rem;padding:.35rem .8rem;border-radius:4px;transition:.2s;border:1px solid transparent}
+nav a:hover,nav a.active{color:var(--accent);border-color:var(--accent)}
+.page{padding:2rem;max-width:900px;margin:0 auto}
+h1{font-size:1rem;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.4rem}
+.subtitle{font-size:.78rem;color:var(--muted);margin-bottom:2rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.2rem}
+.card h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:1.2rem}
+label{display:block;font-size:.72rem;color:var(--muted);margin-bottom:.3rem;margin-top:.8rem}
+input,textarea,select{width:100%;background:#0a0e14;border:1px solid var(--border);border-radius:5px;padding:.6rem .9rem;color:var(--text);font-family:var(--font);font-size:.78rem;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.btn{padding:.55rem 1.2rem;border-radius:5px;border:none;font-family:var(--font);font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.05em}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{filter:brightness(1.15)}
+.btn-secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-secondary:hover{background:rgba(0,212,255,.08)}
+.btn-row{display:flex;gap:.6rem;margin-top:1rem}
+.response-box{background:#0a0e14;border:1px solid var(--border);border-radius:6px;padding:1rem;font-size:.76rem;color:#88c0d0;min-height:80px;white-space:pre-wrap;margin-top:.8rem;line-height:1.6}
+.pipeline{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--muted);margin-bottom:1.2rem;flex-wrap:wrap}
+.pipeline-step{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:4px;padding:.2rem .6rem;color:var(--accent)}
+.pipeline-arrow{color:var(--border)}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.5rem}
+.status-item{background:#0a0e14;border:1px solid var(--border);border-radius:5px;padding:.8rem;display:flex;align-items:center;gap:.6rem;font-size:.76rem}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.ok{background:var(--accent3)}
+.dot.miss{background:var(--danger)}
+audio{width:100%;margin-top:.8rem;filter:invert(1) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">ASSIST<span style="color:#64748b">OS</span></div>
+  <a href="index.html">Dashboard</a>
+  <a href="chat.html">Neural Link</a>
+  <a href="memory.html">Memory</a>
+  <a href="gateway.html">Gateway</a>
+  <a href="voice.html" class="active">Voice OS</a>
+  <a href="admin/index.html">Admin</a>
+</nav>
+
+<div class="page">
+  <h1>🎙 Voice OS — Stream F</h1>
+  <div class="subtitle">Pipeline: Audio → STT (AssemblyAI) → LLM Reasoning → TTS (ElevenLabs) → Response</div>
+
+  <!-- Pipeline visual -->
+  <div class="pipeline">
+    <span class="pipeline-step">🎤 Wake Word</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">📝 AssemblyAI STT</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">🧠 LLM Reasoning</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">⚡ Action</span><span class="pipeline-arrow">→</span>
+    <span class="pipeline-step">🔊 ElevenLabs TTS</span>
+  </div>
+
+  <!-- Status -->
+  <div class="card">
+    <h2>Service Status</h2>
+    <div class="status-grid" id="voice-status">
+      <div class="status-item"><span class="dot miss" id="dot-stt"></span> AssemblyAI STT</div>
+      <div class="status-item"><span class="dot miss" id="dot-tts"></span> ElevenLabs TTS</div>
+      <div class="status-item"><span class="dot miss" id="dot-whisper"></span> Local Whisper (offline)</div>
+      <div class="status-item"><span class="dot ok"></span> LLM Router (active)</div>
+    </div>
+  </div>
+
+  <!-- Transcription -->
+  <div class="card">
+    <h2>STT — Speech-to-Text (AssemblyAI)</h2>
+    <label>Audio File URL</label>
+    <input id="audio-url" value="https://assembly.ai/sports_injuries.mp3" placeholder="https://...">
+    <div style="display:flex;gap:.5rem;margin-top:.3rem">
+      <label><input type="checkbox" id="chk-sentiment"> Sentiment Analysis</label>
+      <label style="margin-left:1rem"><input type="checkbox" id="chk-summary"> Auto Summarization</label>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="submitTranscribe()">▶ Transcribe</button>
+      <button class="btn btn-secondary" id="poll-btn" onclick="pollTranscript()" disabled>⟳ Poll Status</button>
+    </div>
+    <div class="response-box" id="transcribe-out">Transcription result appears here…</div>
+  </div>
+
+  <!-- TTS -->
+  <div class="card">
+    <h2>TTS — Text-to-Speech (ElevenLabs Turbo v2)</h2>
+    <label>Text to synthesize</label>
+    <textarea id="tts-text" style="height:80px">ASSIST OS v4.0 is online. All 11 streams are operational.</textarea>
+    <label>Model</label>
+    <select id="tts-model">
+      <option value="eleven_turbo_v2">Turbo v2 (lowest latency)</option>
+      <option value="eleven_monolingual_v1">Monolingual v1</option>
+      <option value="eleven_multilingual_v2">Multilingual v2</option>
+    </select>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="synthesize()">🔊 Synthesize</button>
+    </div>
+    <div id="audio-container" style="display:none">
+      <audio id="audio-player" controls></audio>
+    </div>
+    <div class="response-box" id="tts-out" style="display:none"></div>
+  </div>
+
+  <!-- Full Pipeline -->
+  <div class="card">
+    <h2>Full Voice Pipeline (STT → LLM → TTS)</h2>
+    <label>Audio URL</label>
+    <input id="pipeline-url" value="https://assembly.ai/sports_injuries.mp3">
+    <label>LLM Provider</label>
+    <select id="pipeline-provider">
+      <option value="auto">Auto (smart routing)</option>
+      <option value="groq">Groq (fastest)</option>
+      <option value="gemini">Gemini (large context)</option>
+      <option value="ollama">Ollama (local/private)</option>
+    </select>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="runPipeline()">⚡ Run Full Pipeline</button>
+    </div>
+    <div class="response-box" id="pipeline-out">Pipeline output appears here…</div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+let transcriptId = null;
+
+async function loadStatus() {
+  try {
+    const r = await fetch(`${API}/voice/status`);
+    const d = await r.json();
+    document.getElementById('dot-stt').className = 'dot ' + (d.stt?.assemblyai ? 'ok' : 'miss');
+    document.getElementById('dot-tts').className = 'dot ' + (d.tts?.elevenlabs ? 'ok' : 'miss');
+    document.getElementById('dot-whisper').className = 'dot miss';
+  } catch(e) {}
+}
+
+async function submitTranscribe() {
+  const audioUrl = document.getElementById('audio-url').value;
+  const out = document.getElementById('transcribe-out');
+  out.textContent = 'Submitting transcription job…';
+  try {
+    const r = await fetch(`${API}/voice/transcribe`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        audio_url: audioUrl,
+        sentiment_analysis: document.getElementById('chk-sentiment').checked,
+        summarization: document.getElementById('chk-summary').checked,
+      })
+    });
+    const d = await r.json();
+    transcriptId = d.id;
+    out.textContent = `Job submitted!\nTranscript ID: ${d.id}\nStatus: ${d.status}\n\nClick "Poll Status" to check progress.`;
+    document.getElementById('poll-btn').disabled = false;
+  } catch(e) {
+    out.textContent = `Error: ${e.message}\nMake sure ASSEMBLYAI_API_KEY is set in .env`;
+  }
+}
+
+async function pollTranscript() {
+  if(!transcriptId) return;
+  const out = document.getElementById('transcribe-out');
+  try {
+    const r = await fetch(`${API}/voice/transcript/${transcriptId}`);
+    const d = await r.json();
+    if(d.status === 'completed') {
+      out.textContent = `✅ Status: ${d.status}\n\nTranscript:\n${d.text}\n\n${d.summary ? 'Summary:\n' + d.summary : ''}`;
+    } else {
+      out.textContent = `Status: ${d.status} — Continue polling…`;
+    }
+  } catch(e) {
+    out.textContent = `Poll error: ${e.message}`;
+  }
+}
+
+async function synthesize() {
+  const text = document.getElementById('tts-text').value;
+  const model = document.getElementById('tts-model').value;
+  const out = document.getElementById('tts-out');
+  out.style.display = 'block';
+  out.textContent = 'Synthesizing speech…';
+  try {
+    const r = await fetch(`${API}/voice/synthesize`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text, model_id: model})
+    });
+    const d = await r.json();
+    if(d.audio_base64) {
+      const audioData = `data:audio/mpeg;base64,${d.audio_base64}`;
+      document.getElementById('audio-player').src = audioData;
+      document.getElementById('audio-container').style.display = 'block';
+      out.textContent = `✅ Synthesis complete — Voice ID: ${d.voice_id}`;
+    }
+  } catch(e) {
+    out.textContent = `Error: ${e.message}\nMake sure ELEVENLABS_API_KEY is set in .env`;
+  }
+}
+
+async function runPipeline() {
+  const audioUrl = document.getElementById('pipeline-url').value;
+  const provider = document.getElementById('pipeline-provider').value;
+  const out = document.getElementById('pipeline-out');
+  out.textContent = 'Running full pipeline (this may take 30–60s for transcription)…';
+  try {
+    const r = await fetch(`${API}/voice/pipeline`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({audio_url: audioUrl, provider})
+    });
+    const d = await r.json();
+    out.textContent = `📝 Transcript:\n${d.transcript}\n\n🧠 LLM Response:\n${d.response_text}\n\n🔊 Audio: ${d.audio_base64 ? 'Generated (base64)' : 'ElevenLabs key not set'}`;
+  } catch(e) {
+    out.textContent = `Error: ${e.message}`;
+  }
+}
+
+loadStatus();
+</script>
+</body>
+</html>

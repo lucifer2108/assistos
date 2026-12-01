@@ -1,0 +1,31 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Local services and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+chroma_data/
+logs/
+*.log
+memory.db
+fine_tuned_models/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

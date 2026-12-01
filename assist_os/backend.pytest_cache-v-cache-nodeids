@@ -1,0 +1,12 @@
+[
+  "tests/test_auth.py::test_get_me_authenticated",
+  "tests/test_auth.py::test_login_and_get_token",
+  "tests/test_auth.py::test_register_duplicate_email",
+  "tests/test_auth.py::test_register_user",
+  "tests/test_auth.py::test_sync_all_21_routers_mounted",
+  "tests/test_auth.py::test_sync_governance_role_binding_and_ssrf_url_blocking",
+  "tests/test_auth.py::test_sync_memory_connectors_mcp_and_knowledge_pipeline",
+  "tests/test_auth.py::test_sync_rbac_enforcement_across_protected_and_admin_routes",
+  "tests/test_auth.py::test_sync_secret_vault_encryption_and_audit_chain",
+  "tests/test_auth.py::test_sync_terminal_executor_and_remaining_routers"
+]

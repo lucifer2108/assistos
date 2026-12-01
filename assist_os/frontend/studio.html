@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Studio</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">⬡ ASSIST OS</span>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="chat.html">Neural Link</a></li>
+      <li><a href="workflows.html">Workflows</a></li>
+      <li><a href="studio.html" class="active">Studio</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header animate-fadein">
+      <h1>Digital Marketing Studio</h1>
+      <p>AI-powered ad creative generation · Copy · Visual concepts</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Ad Copy Generator</div>
+        <div style="display:flex;flex-direction:column;gap:1rem;margin-top:1rem;">
+          <div>
+            <label>Product / Service</label>
+            <input class="input-field" id="product" type="text" placeholder="e.g. SaaS analytics tool"/>
+          </div>
+          <div>
+            <label>Target Audience</label>
+            <input class="input-field" id="audience" type="text" placeholder="e.g. CTOs at mid-sized startups"/>
+          </div>
+          <div>
+            <label>Tone</label>
+            <select class="input-field" id="tone">
+              <option>Professional</option>
+              <option>Casual</option>
+              <option>Urgent</option>
+              <option>Inspirational</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateCopy()">Generate Copy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Generated Output</div>
+        <div id="copy-output" style="margin-top:1rem;min-height:200px;font-size:.9rem;line-height:1.7;color:var(--text-muted);">
+          Output will appear here after generation…
+        </div>
+        <button class="btn btn-outline" style="margin-top:1rem;width:100%;" onclick="copyToClipboard()">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function generateCopy() {
+      const p = document.getElementById('product').value || 'your product';
+      const a = document.getElementById('audience').value || 'your audience';
+      const t = document.getElementById('tone').value;
+      const out = document.getElementById('copy-output');
+      out.style.color = 'var(--text-muted)';
+      out.textContent = 'Generating…';
+      setTimeout(() => {
+        out.style.color = 'var(--text-primary)';
+        out.innerHTML = `
+          <strong style="color:var(--accent-cyan)">Headline:</strong><br/>
+          Supercharge Your ${p} — Built for ${a}<br/><br/>
+          <strong style="color:var(--accent-cyan)">Body:</strong><br/>
+          [${t} tone] Discover how ${p} transforms the way ${a} works. Cut through the noise,
+          accelerate results, and scale with confidence. The future of your workflow starts here.<br/><br/>
+          <strong style="color:var(--accent-cyan)">CTA:</strong><br/>
+          Start Your Free Trial →
+        `;
+      }, 1000);
+    }
+
+    function copyToClipboard() {
+      navigator.clipboard.writeText(document.getElementById('copy-output').innerText);
+    }
+  </script>
+</body>
+</html>

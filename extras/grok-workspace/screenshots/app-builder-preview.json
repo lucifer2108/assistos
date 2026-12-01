@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "ASSIST OS",
+      "hasCanvas": false,
+      "bodyTextLen": 1169,
+      "bodyTextHash": "40e5ed56af8d96c9f68529b197fd7a36cba6575961464c183d99b21717e2f2dd",
+      "bodyTextPrefix": "ASSIST OS v6.2 · 16 GB Stack Command Link Memory Flows Providers",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "ASSIST OS",
+      "hasCanvas": false,
+      "bodyTextLen": 1114,
+      "bodyTextHash": "d38aa006655ab222a4b7890a45bc1e02752b7466789ef8f226f217dd1fb539d7",
+      "bodyTextPrefix": "ASSIST OS 0 up DOCKER-COMPOSE.MINIMAL.YML Workstation stack Thre",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

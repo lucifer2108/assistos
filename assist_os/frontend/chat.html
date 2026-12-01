@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASSIST OS — Neural Link</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">⬡ ASSIST OS <span style="font-size:.7rem;color:var(--text-muted)">v2.0</span></span>
+    <ul class="nav-links">
+      <li><a href="index.html">Dashboard</a></li>
+      <li><a href="chat.html" class="active">Neural Link</a></li>
+      <li><a href="memory.html">Memory</a></li>
+      <li><a href="workflows.html">Workflows</a></li>
+      <li><a href="studio.html">Studio</a></li>
+      <li><a href="settings.html">Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header animate-fadein">
+      <h1>Neural Link</h1>
+      <p>Multi-LLM command terminal · Ollama · Groq · Gemini</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 260px;gap:1.5rem;">
+      <!-- Terminal -->
+      <div class="terminal" style="display:flex;flex-direction:column;height:calc(100vh - 230px);">
+        <div class="terminal-header">
+          <div class="terminal-dot red"></div>
+          <div class="terminal-dot yellow"></div>
+          <div class="terminal-dot green"></div>
+          <span style="margin-left:.75rem;color:var(--text-muted);font-size:.8rem;">neural-link · <span id="active-provider-label">ollama</span></span>
+        </div>
+        <div class="terminal-body" id="chat-body" style="flex:1;overflow-y:auto;">
+          <div class="terminal-line"><span class="success">ASSIST OS Neural Link v2.0 — select a provider and start chatting.</span></div>
+          <div class="terminal-line"><span class="output">Commands: /plan [goal]  /code [task]  /run [task]  /rag [question]</span></div>
+        </div>
+        <div style="padding:1rem;border-top:1px solid var(--border);display:flex;gap:.75rem;">
+          <input class="input-field" id="chat-input" type="text"
+            placeholder="/plan build a REST API · /code fibonacci · /run print primes · or just chat…"
+            autocomplete="off"/>
+          <button class="btn btn-primary" id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card">
+          <div class="card-title">LLM Provider</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem;">
+            <button class="provider-btn active" data-p="ollama" onclick="setProvider('ollama')">
+              🖥 Ollama (local)
+            </button>
+            <button class="provider-btn" data-p="groq" onclick="setProvider('groq')">
+              ⚡ Groq (fast)
+            </button>
+            <button class="provider-btn" data-p="gemini" onclick="setProvider('gemini')">
+              ✦ Gemini
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">RAG Collection</div>
+          <input class="input-field" id="rag-collection" type="text"
+            value="default" style="margin-top:.5rem;font-size:.8rem;"/>
+          <div class="card-sub" style="margin-top:.4rem;">Used for /rag queries</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Session Stats</div>
+          <div style="display:flex;justify-content:space-between;margin-top:.5rem;">
+            <span class="card-sub">Messages</span>
+            <span id="msg-count" style="color:var(--accent-cyan);font-family:var(--font-mono);">0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:.25rem;">
+            <span class="card-sub">Provider</span>
+            <span id="provider-display" style="color:var(--accent-cyan);font-family:var(--font-mono);font-size:.8rem;">ollama</span>
+          </div>
+        </div>
+
+        <button class="btn btn-outline" onclick="clearChat()" style="width:100%;">Clear Session</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .provider-btn {
+      width: 100%;
+      padding: .5rem .75rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: .85rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all .2s;
+    }
+    .provider-btn:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+    .provider-btn.active {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(0,212,255,.07);
+    }
+  </style>
+
+  <script>
+    const API = 'http://localhost:8000';
+    let provider = 'ollama';
+    let msgCount = 0;
+    let busy = false;
+
+    function setProvider(p) {
+      provider = p;
+      document.querySelectorAll('.provider-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-p="${p}"]`).classList.add('active');
+      document.getElementById('active-provider-label').textContent = p;
+      document.getElementById('provider-display').textContent = p;
+      appendLine(`Switched to ${p}`, 'output');
+    }
+
+    function appendLine(text, cls = 'output') {
+      const body = document.getElementById('chat-body');
+      const d = document.createElement('div');
+      d.className = 'terminal-line animate-fadein';
+      d.innerHTML = `<span class="${cls}">${escHtml(text)}</span>`;
+      body.appendChild(d);
+      body.scrollTop = body.scrollHeight;
+      return d.querySelector('span');
+    }
+
+    function escHtml(t) {
+      return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    async function sendMessage() {
+      if (busy) return;
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      busy = true;
+
+      appendLine(`› ${msg}`, 'cmd');
+      msgCount++;
+      document.getElementById('msg-count').textContent = msgCount;
+
+      // Parse slash commands
+      if (msg.startsWith('/plan ')) {
+        await runPlan(msg.slice(6));
+      } else if (msg.startsWith('/code ')) {
+        await runCode(msg.slice(6));
+      } else if (msg.startsWith('/run ')) {
+        await runPipeline(msg.slice(5));
+      } else if (msg.startsWith('/rag ')) {
+        await runRag(msg.slice(5));
+      } else {
+        await streamOllama(msg);
+      }
+      busy = false;
+    }
+
+    async function streamOllama(prompt) {
+      if (provider === 'ollama') {
+        // Native Ollama streaming
+        const thinking = appendLine('▋', 'output');
+        try {
+          const r = await fetch('http://localhost:11434/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'mistral', prompt, stream: true }),
+          });
+          const reader = r.body.getReader();
+          const decoder = new TextDecoder();
+          let full = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            for (const line of decoder.decode(value).split('\n').filter(Boolean)) {
+              try {
+                const j = JSON.parse(line);
+                if (j.response) { full += j.response; thinking.textContent = full; }
+              } catch {}
+            }
+            document.getElementById('chat-body').scrollTop = 9999;
+          }
+        } catch { thinking.textContent = '[Error] Ollama unreachable at :11434'; thinking.className = 'error'; }
+      } else {
+        // Groq / Gemini via backend
+        const thinking = appendLine('Processing via ' + provider + '…', 'output');
+        try {
+          const r = await fetch(`${API}/agents/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt, provider }),
+          });
+          const d = await r.json();
+          thinking.textContent = d.response || d.detail;
+        } catch (e) { thinking.textContent = `[Error] ${e.message}`; thinking.className = 'error'; }
+      }
+    }
+
+    async function runPlan(goal) {
+      const s = appendLine('Planning…', 'output');
+      try {
+        const r = await fetch(`${API}/agents/plan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ goal, provider }),
+        });
+        const d = await r.json();
+        s.textContent = '';
+        appendLine(`Plan: "${goal}" (${d.count} steps)`, 'success');
+        d.subtasks.forEach(t => appendLine(`  ${t.id}. ${t.description}`, 'output'));
+      } catch (e) { s.textContent = `[Error] ${e.message}`; s.className = 'error'; }
+    }
+
+    async function runCode(task) {
+      const s = appendLine('Generating code…', 'output');
+      try {
+        const r = await fetch(`${API}/agents/code/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task, provider }),
+        });
+        const d = await r.json();
+        s.textContent = '';
+        appendLine(`# ${task}`, 'success');
+        appendLine(d.code, 'output');
+      } catch (e) { s.textContent = `[Error] ${e.message}`; s.className = 'error'; }
+    }
+
+    async function runPipeline(task) {
+      const s = appendLine('Generating + executing…', 'output');
+      try {
+        const r = await fetch(`${API}/agents/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task, provider, execute: true }),
+        });
+        const d = await r.json();
+        s.textContent = '';
+        appendLine(`# ${task}`, 'success');
+        appendLine(d.code, 'output');
+        if (d.stdout) appendLine(`--- OUTPUT ---\n${d.stdout}`, 'success');
+        if (d.stderr) appendLine(`--- STDERR ---\n${d.stderr}`, 'error');
+      } catch (e) { s.textContent = `[Error] ${e.message}`; s.className = 'error'; }
+    }
+
+    async function runRag(question) {
+      const col = document.getElementById('rag-collection').value || 'default';
+      const s = appendLine('Searching knowledge base…', 'output');
+      try {
+        const r = await fetch(`${API}/memory/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, collection: col, provider }),
+        });
+        const d = await r.json();
+        s.textContent = '';
+        appendLine(`[RAG: ${col}] ${d.answer}`, 'success');
+        if (d.sources?.length)
+          appendLine(`Sources: ${d.sources.map(s => s.source || s.chunk).join(', ')}`, 'output');
+      } catch (e) { s.textContent = `[Error] ${e.message}`; s.className = 'error'; }
+    }
+
+    function clearChat() {
+      document.getElementById('chat-body').innerHTML =
+        '<div class="terminal-line"><span class="success">Session cleared.</span></div>';
+      msgCount = 0;
+      document.getElementById('msg-count').textContent = '0';
+    }
+
+    document.getElementById('chat-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
