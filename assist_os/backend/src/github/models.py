@@ -63,7 +63,10 @@ class Repository(Base):
     )
 
     chunks: Mapped[list["RepositoryChunk"]] = relationship(
-        "RepositoryChunk", back_populates="repository", cascade="all, delete-orphan"
+        "RepositoryChunk",
+        back_populates="repository",
+        primaryjoin="Repository.id == foreign(RepositoryChunk.repository_id)",
+        cascade="all, delete-orphan",
     )
 
     __table_args__ = (

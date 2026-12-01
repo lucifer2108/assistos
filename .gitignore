@@ -24,6 +24,8 @@ chroma_data/
 logs/
 *.log
 memory.db
+assist_os/backend/*.db
+assist_os/backend/*.sqlite
 fine_tuned_models/
 
 # Editors and OS

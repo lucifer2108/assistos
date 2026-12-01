@@ -40,6 +40,9 @@ async def _team_brain_auto_log(event):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log.info(f"Booting {settings.APP_NAME} v{settings.APP_VERSION} (Best Provider: {settings.best_provider})")
+    from src.core.database import initialize_database
+
+    await initialize_database()
     try:
         from src.event_bus.bus import bus, EventType
         await bus.connect_redis(settings.REDIS_URL)

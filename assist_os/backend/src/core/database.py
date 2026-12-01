@@ -7,7 +7,7 @@ import os
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./assist_os.db")
 
 try:
-    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+    from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
     from sqlalchemy.orm import DeclarativeBase
     from sqlalchemy import MetaData
 
@@ -31,6 +31,21 @@ try:
         engine = None
         SessionFactory = None
 
+    async def initialize_database(database_engine: AsyncEngine | None = None) -> None:
+        """Import ORM models and create any missing tables before serving requests."""
+        target_engine = database_engine or engine
+        if target_engine is None:
+            raise RuntimeError("Database engine is unavailable; check DATABASE_URL and database dependencies")
+
+        # Import every ORM model module so its tables are registered on Base.metadata.
+        from src.auth import models as auth_models  # noqa: F401
+        from src.posts import models as post_models  # noqa: F401
+        from src.github import models as github_models  # noqa: F401
+        from src.core import sprint_a_models  # noqa: F401
+
+        async with target_engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+
     async def get_db():
         if SessionFactory is None:
             raise RuntimeError("Database engine not initialized; configure DATABASE_URL or override get_db")
@@ -41,6 +56,8 @@ try:
                 await session.close()
 
 except ImportError:
+    AsyncEngine = object  # type: ignore[assignment,misc]
+
     class _DummyMeta:
         async def create_all(self, *a, **kw): pass
         async def drop_all(self, *a, **kw): pass
@@ -51,6 +68,9 @@ except ImportError:
     AsyncSession = object  # type: ignore
     engine = None
     SessionFactory = None
+
+    async def initialize_database(database_engine=None):
+        raise RuntimeError("SQLAlchemy is required to initialize the database")
 
     async def get_db():
         yield None

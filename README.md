@@ -16,13 +16,7 @@ cd "assist_os\backend"
 .\start_local.bat
 ```
 
-Build the frontend before first use:
-
-```powershell
-cd "assist_os\frontend"
-& "C:\Program Files\nodejs\npm.cmd" install
-& "C:\Program Files\nodejs\npm.cmd" run build
-```
+The launcher creates a Python 3.12 environment, builds the workstation, serves it on port 3000, and starts the API on port 8000. On first run, it installs the frontend and backend dependencies. Keep the launcher window open while using the app.
 
 ## CachyOS / Linux
 
@@ -32,13 +26,7 @@ chmod +x start_local.sh
 ./start_local.sh
 ```
 
-Build the frontend before first use:
-
-```bash
-cd assist_os/frontend
-npm install
-npm run build
-```
+The launcher creates a Python 3.12 environment, builds and serves the workstation on port 3000, and starts the API on port 8000. Keep the terminal open while using the app.
 
 ## URLs
 
@@ -46,6 +34,8 @@ npm run build
 - Backend: http://127.0.0.1:8000
 - Swagger: http://127.0.0.1:8000/docs
 - Health: http://127.0.0.1:8000/health
+
+On first use, select **Create account** in the workstation. Sign-in uses the account email and password. Protected AI, memory, and workflow features require an authenticated session. The RYAAG ledger snapshot is stored only in the current browser; business blueprints are saved to backend memory.
 
 ## Configuration
 
