@@ -31,7 +31,7 @@ s = s.replace("VAULT_MASTER_KEY=change-me-to-64-char-vault-master-key", "VAULT_M
 p.write_text(s)
 PY
 fi
-python -m http.server 3000 --directory "$FRONTEND_DIR/dist" >/tmp/assist-os-ui.log 2>&1 &
+python -m http.server 3000 --bind 127.0.0.1 --directory "$FRONTEND_DIR/dist" >/tmp/assist-os-ui.log 2>&1 &
 UI_PID=$!
 trap 'kill "$UI_PID" 2>/dev/null || true' EXIT INT TERM
 sleep 1
