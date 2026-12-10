@@ -90,7 +90,8 @@ services:
     build:
       context: ../assist_os/backend
       dockerfile: Dockerfile
-      target: ${BACKEND_BUILD_TARGET:-minimal}
+      # Only the full backend image exists; resource acceptance is still required.
+      target: ${BACKEND_BUILD_TARGET:-full}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
