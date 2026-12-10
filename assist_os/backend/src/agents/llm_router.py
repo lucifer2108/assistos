@@ -100,11 +100,15 @@ def available_providers() -> list[str]:
 async def llm_chat_result(prompt: str, system: str = "", provider: str = LLMProvider.AUTO) -> dict:
     """Route a prompt. Auto fallback order: Ollama, Gemini, Groq, OpenRouter."""
     requested = str(provider)
-    if requested != "auto" and requested in PROVIDERS:
+    if requested != "auto":
+        # An explicit selection must never silently route prompts elsewhere.
+        if requested not in PROVIDERS:
+            return {"response": "Unsupported LLM provider.", "provider": "none", "error": True}
         try:
             return {"response": await PROVIDERS[requested](prompt, system), "provider": requested, "error": False}
-        except Exception as exc:
-            return {"response": f"[{requested} error: {exc}]", "provider": requested, "error": True}
+        except Exception:
+            # Provider exceptions may contain request URLs, credentials or prompt data.
+            return {"response": f"[{requested} error: provider request failed]", "provider": requested, "error": True}
 
     for name in ("ollama", "gemini", "groq", "openrouter"):
         try:
