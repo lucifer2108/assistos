@@ -52,7 +52,7 @@ echo Starting ASSIST OS API at http://127.0.0.1:8000
 echo API docs: http://127.0.0.1:8000/docs
 echo Workstation: http://127.0.0.1:3000
 
-start "ASSIST OS Workstation" /D "%FRONTEND_DIR%" "%ComSpec%" /c "py -3.12 -m http.server 3000 --directory dist"
+start "ASSIST OS Workstation" /D "%FRONTEND_DIR%" "%ComSpec%" /c "py -3.12 -m http.server 3000 --bind 127.0.0.1 --directory dist"
 powershell -NoProfile -Command "try { if ((Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8000/health' -TimeoutSec 2).StatusCode -eq 200) { exit 0 } } catch {}; exit 1"
 if not errorlevel 1 (
   echo An ASSIST OS API is already healthy on port 8000; reusing it.
