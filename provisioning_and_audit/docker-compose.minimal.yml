@@ -175,7 +175,11 @@ services:
       dockerfile: Dockerfile
     profiles: ["workers"]
     restart: unless-stopped
-    command: ["python3", "-m", "app.workers.runner"]
+    # Override the image API ENTRYPOINT, not only its CMD.
+    entrypoint: ["python3", "-m", "app.workers.runner"]
+    # The image healthcheck probes the API port; this worker serves no HTTP.
+    healthcheck:
+      disable: true
     environment:
       POSTGRES_HOST: "postgres"
       REDIS_HOST: "redis"
