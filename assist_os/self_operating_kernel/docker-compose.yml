@@ -21,7 +21,11 @@ services:
     build: .
     env_file: .env
     profiles: ["workers"]
-    command: ["python3", "-m", "app.workers.runner"]
+    # Override the image API ENTRYPOINT, not only its CMD.
+    entrypoint: ["python3", "-m", "app.workers.runner"]
+    # The image healthcheck probes the API port; this worker serves no HTTP.
+    healthcheck:
+      disable: true
     volumes:
       - storage:/data/storage
     depends_on:
