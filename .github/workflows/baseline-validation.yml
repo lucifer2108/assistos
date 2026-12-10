@@ -1,0 +1,64 @@
+name: ASSIST OS baseline validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - rewrite/production-v7
+      - 'blueprint/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  original-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: assist_os/self_operating_kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -v
+      - name: Deterministic evaluation regression gate
+        run: python -c "from evals.runner import run_eval_suite; from evals.regression import check_regression; result = check_regression(run_eval_suite()); assert result['passed'], result"
+
+  unified-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: assist_os/backend
+    env:
+      ENVIRONMENT: local
+      DATABASE_URL: 'sqlite+aiosqlite:///:memory:'
+      AUTH_JWT_SECRET: 'ci-only-not-a-production-credential-0123456789'
+      VAULT_MASTER_KEY: 'ci-only-not-a-production-credential-0123456789'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -v
+
+  workstation-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: assist_os/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: assist_os/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
