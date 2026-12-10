@@ -17,6 +17,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!provisioning_and_audit/.env.minimal.example
 backend/.env
 backend/.env.*
 !backend/.env.example

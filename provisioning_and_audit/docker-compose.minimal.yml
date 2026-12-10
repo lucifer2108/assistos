@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-assist}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-assist_local_pg_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in local .env}
       POSTGRES_DB: ${POSTGRES_DB:-assist_os}
     ports:
       - "127.0.0.1:5432:5432"
@@ -67,7 +67,7 @@ services:
       ASSISTAI_ENV: ${ENVIRONMENT:-development}
       ASSISTAI_HOST: "0.0.0.0"
       ASSISTAI_PORT: "8800"
-      ASSISTAI_API_KEY: ${ASSISTAI_API_KEY:-assistos-dev-local-key-change-in-prod}
+      ASSISTAI_API_KEY: ${ASSISTAI_API_KEY:?set ASSISTAI_API_KEY in local .env}
       ASSISTAI_LLM_BACKEND: ${ASSISTAI_LLM_BACKEND:-ollama}
       ASSISTAI_OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
       ASSISTAI_DEFAULT_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
@@ -90,16 +90,17 @@ services:
     build:
       context: ../assist_os/backend
       dockerfile: Dockerfile
-      target: ${BACKEND_BUILD_TARGET:-minimal}
+      # Only the full backend image exists; resource acceptance is still required.
+      target: ${BACKEND_BUILD_TARGET:-full}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-local}
-      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:-assist_local_pg_secret}@postgres:5432/${POSTGRES_DB:-assist_os}"
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in local .env}@postgres:5432/${POSTGRES_DB:-assist_os}"
       REDIS_URL: "redis://redis:6379/0"
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-assist-os-local-jwt-secret-minimum-32-bytes-long-ok}
-      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-assist-os-local-vault-master-key-minimum-32-bytes}
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?set AUTH_JWT_SECRET in local .env}
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:?set VAULT_MASTER_KEY in local .env}
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
@@ -135,17 +136,18 @@ services:
       - "127.0.0.1:8001:8000"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-assist}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-assist_local_pg_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in local .env}
       POSTGRES_DB: "assist_kernel"
       POSTGRES_HOST: "postgres"
       POSTGRES_PORT: "5432"
       REDIS_HOST: "redis"
       REDIS_PORT: "6379"
       STORAGE_ROOT: "/data/storage"
-      API_KEY: ${KERNEL_API_KEY:-assist-kernel-local-key}
-      ASSIST_UI_KEY: ${ASSIST_UI_KEY:-assist-ui-local-key}
-      ASSIST_PANEL_KEY: ${ASSIST_PANEL_KEY:-assist-panel-local-key}
-      PROMETHEUS_HMAC_SECRET: ${PROMETHEUS_HMAC_SECRET:-prometheus-webhook-secret}
+      API_KEY: ${KERNEL_API_KEY:?set KERNEL_API_KEY in local .env}
+      ASSIST_UI_KEY: ${ASSIST_UI_KEY:?set ASSIST_UI_KEY in local .env}
+      ASSIST_PANEL_KEY: ${ASSIST_PANEL_KEY:?set ASSIST_PANEL_KEY in local .env}
+      ASSIST_ADMIN_KEY: ${ASSIST_ADMIN_KEY:?set ASSIST_ADMIN_KEY in local .env}
+      PROMETHEUS_HMAC_SECRET: ${PROMETHEUS_HMAC_SECRET:?set PROMETHEUS_HMAC_SECRET in local .env}
       OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -224,10 +226,10 @@ services:
       - "127.0.0.1:3001:8080"
     environment:
       OPENAI_API_BASE_URL: "http://kernel:8000/v1"
-      OPENAI_API_KEY: ${ASSIST_UI_KEY:-assist-ui-local-key}
+      OPENAI_API_KEY: ${ASSIST_UI_KEY:?set ASSIST_UI_KEY in local .env}
       OLLAMA_BASE_URL: ${OLLAMA_HOST:-http://host.docker.internal:11434}
-      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-assist-webui-secret-key-minimum-32-bytes}
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:-assist_local_pg_secret}@postgres:5432/openwebui"
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?set WEBUI_SECRET_KEY in local .env}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-assist}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in local .env}@postgres:5432/openwebui"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
